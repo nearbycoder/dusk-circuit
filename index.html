@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dusk Circuit · a pixel-art slot car race at sundown</title>
+<meta name="description" content="Race 1:32 slot cars on a miniature raceway in a wood-panelled hobby room at sunset. Free in your browser: one HTML file, raw WebGL2, no libraries, no image assets.">
+<link rel="canonical" href="https://nearbycoder.github.io/dusk-circuit/">
+<meta name="theme-color" content="#1a1220">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dusk Circuit">
+<meta property="og:title" content="Dusk Circuit · slot car racing at sundown">
+<meta property="og:description" content="You hold the power. The slot does the steering. A pixel-art slot car race that runs in your browser.">
+<meta property="og:url" content="https://nearbycoder.github.io/dusk-circuit/">
+<meta property="og:image" content="https://nearbycoder.github.io/dusk-circuit/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two slot cars racing through a bend on a miniature raceway, sunset glowing through the hobby room windows.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --ink:#0e0a14; --night:#1a1220; --plum:#261a2e; --dusk:#34243e; --dusk2:#45324f; --violet:#584364; --violet2:#6e5878; --lav:#a38ba6; --lav2:#c2adbf; --mist:#ddd0d6;
+  --cream:#f4ebe1; --parch:#e8d9bc; --sand:#d4bf98; --amber:#f5a548; --amber2:#f2c27a; --gold:#e8bc36; --orange:#e8852f; --burnt:#c8612a;
+  --verm:#dc4a30; --verm2:#f0704a; --crimson:#962636; --crimsonD:#4a1422; --magenta:#a04870; --pink:#d8687a; --duskp:#6e3866;
+  --teal:#2f9693; --teal2:#1f757a; --aqua:#58b8ac; --aqua2:#96dccb; --track:#3c3944; --trackD:#2a2830; --steel:#a8a5ae;
+  --maxw:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ink);color:var(--mist);font:15px/1.72 'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.pix{font-family:'Silkscreen','JetBrains Mono',monospace;font-weight:400;letter-spacing:.03em}
+h1,h2,h3{margin:0;color:var(--cream);line-height:1.04}
+p{margin:0 0 1em}
+a{color:var(--amber);text-underline-offset:3px}
+a:hover{color:var(--amber2)}
+img{max-width:100%;height:auto;display:block}
+.wrap{width:min(var(--maxw),100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--cream);color:var(--ink);padding:8px 12px}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.kicker{display:inline-block;font:12px/1 'Silkscreen',monospace;letter-spacing:.28em;color:var(--amber);text-transform:uppercase;margin-bottom:14px}
+.lead{font-size:17px;color:var(--parch);max-width:62ch}
+.muted{color:var(--lav)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;font:14px/1 'Silkscreen',monospace;letter-spacing:.1em;color:var(--cream);text-decoration:none;background:var(--plum);border:2px solid var(--cream);padding:13px 18px 12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .05s steps(1),box-shadow .05s steps(1)}
+.btn:hover{color:var(--cream);background:var(--dusk)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--verm);border-color:var(--cream)}
+.btn.primary:hover{background:var(--verm2)}
+.btn.ghost{background:rgba(14,10,20,.92);border-color:var(--lav2)}
+.btn.ghost:hover{background:var(--ink)}
+.btn.big{font-size:18px;padding:17px 26px 16px}
+.btn svg{width:16px;height:16px;flex:none}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(14,10,20,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:2px solid var(--plum)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);font:16px/1 'Silkscreen',monospace;letter-spacing:.08em;white-space:nowrap}
+.brand img{width:28px;height:28px;image-rendering:pixelated}
+.nav ul{display:flex;gap:20px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{color:var(--lav2);text-decoration:none;font:12px/1 'Silkscreen',monospace;letter-spacing:.12em}
+.nav ul a:hover{color:var(--cream)}
+.nav .btn{padding:10px 14px 9px;font-size:12px}
+@media (max-width:860px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;padding:44px 0 64px;overflow:hidden;isolation:isolate}
+.hero .sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+.hero-copy{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero h1{font-size:clamp(50px,9vw,112px);color:var(--cream);text-shadow:4px 4px 0 var(--verm),9px 9px 0 var(--ink);line-height:.9}
+.hero h1 span{display:block;color:var(--amber)}
+.hero .tag{margin:20px auto 0;max-width:640px;font-size:17px;color:var(--cream);text-shadow:2px 2px 0 var(--ink)}
+.hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:22px}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.badges span{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;color:var(--cream);background:rgba(14,10,20,.72);border:2px solid var(--dusk2);padding:6px 9px 5px}
+
+/* the playable screen */
+.screen{margin:34px auto 0;width:min(1120px,100% - 40px);background:var(--night);border:2px solid var(--cream);box-shadow:0 0 0 4px var(--ink),12px 12px 0 4px var(--ink)}
+.screen-bar{display:flex;align-items:center;gap:10px;padding:9px 14px 8px;font:11px/1 'Silkscreen',monospace;letter-spacing:.14em;color:var(--lav2);border-bottom:2px solid var(--plum);background:var(--ink)}
+.screen-bar .live{width:8px;height:8px;background:var(--verm);box-shadow:0 0 0 2px var(--crimsonD)}
+.screen-bar .right{margin-left:auto;color:var(--violet2)}
+.glass{position:relative;aspect-ratio:16/9;background:var(--ink);overflow:hidden}
+.glass img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s steps(4)}
+.glass iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--ink)}
+.glass iframe{visibility:hidden}
+.glass.ready iframe{visibility:visible}
+.glass.ready img.poster{opacity:0;pointer-events:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 20px 34px;background:linear-gradient(to top,rgba(14,10,20,.78) 0 22%,rgba(14,10,20,0) 46%);cursor:pointer}
+.overlay p{margin:0;font-size:12px;color:var(--parch);text-shadow:1px 1px 0 var(--ink);text-align:center}
+.glass.active .overlay{display:none}
+.screen-actions{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 14px;border-top:2px solid var(--plum);font-size:12px;color:var(--lav)}
+.screen-actions button{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;color:var(--cream);background:var(--plum);border:2px solid var(--violet);padding:7px 10px 6px;cursor:pointer}
+.screen-actions button:hover{border-color:var(--amber)}
+.screen-actions a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration:none}
+.screen-actions .tip{margin-left:auto}
+@media (max-width:700px){.screen-actions .tip{margin-left:0;width:100%}}
+
+@media (max-width:700px){.screen-bar .right{display:none}.hero{padding-top:28px}.screen{margin-top:28px;box-shadow:0 0 0 3px var(--ink),6px 6px 0 3px var(--ink)}}
+/* sections */
+section.band{padding:104px 0;position:relative}
+@media (max-width:700px){section.band{padding:66px 0}.head{margin-bottom:32px}.final{padding:84px 0 80px}}
+section.alt{background:var(--night)}
+.head{max-width:760px;margin-bottom:48px}
+.head h2{font-size:clamp(30px,4.4vw,48px);text-shadow:3px 3px 0 var(--ink)}
+.head p{margin-top:18px}
+.kerb{height:14px;background:repeating-linear-gradient(90deg,var(--verm) 0 28px,var(--cream) 28px 56px);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.chequer{height:16px;background:conic-gradient(var(--ink) 25%,var(--cream) 0 50%,var(--ink) 0 75%,var(--cream) 0) 0 0/16px 16px}
+
+/* how it plays */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:step}
+@media (max-width:1000px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+.card{background:var(--night);border:2px solid var(--dusk2);box-shadow:6px 6px 0 var(--ink);padding:22px 22px 18px}
+section.alt .card{background:var(--plum)}
+.step .ico{width:48px;height:48px;margin-bottom:16px;image-rendering:pixelated}
+.step h3{font-size:18px;margin-bottom:10px;color:var(--cream)}
+.step h3::before{counter-increment:step;content:counter(step,decimal-leading-zero) ' ';color:var(--amber)}
+.step p{font-size:14px;color:var(--lav2);margin:0}
+.callout{margin-top:34px;display:flex;gap:18px;align-items:center;padding:18px 22px;border:2px dashed var(--violet);color:var(--parch);font-size:14px}
+.callout b{color:var(--amber);font-weight:400;font-family:'Silkscreen',monospace;letter-spacing:.06em}
+
+/* circuit */
+.circuit{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:34px;align-items:start}
+@media (max-width:1000px){.circuit{grid-template-columns:1fr}}
+.map{background:var(--ink);border:2px solid var(--dusk2);box-shadow:6px 6px 0 var(--ink)}
+.map svg{display:block;width:100%;height:auto}
+.map .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border-top:2px solid var(--plum);font:11px/1.4 'Silkscreen',monospace;letter-spacing:.1em;color:var(--lav)}
+.map .cap b{color:var(--cream);font-weight:400}
+.speed{padding:12px 14px 14px;border-top:2px solid var(--plum)}
+.speed canvas{display:block;width:100%;height:88px;image-rendering:pixelated}
+.speed .legend{display:flex;justify-content:space-between;font:10px/1 'Silkscreen',monospace;letter-spacing:.12em;color:var(--violet2);margin-top:8px}
+.corners{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.corners li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;padding:12px 14px;background:var(--night);border:2px solid var(--plum);cursor:default}
+.corners li:hover,.corners li.on{border-color:var(--amber)}
+.corners .num{width:40px;height:40px;display:grid;place-items:center;font:18px/1 'Silkscreen',monospace;color:var(--ink);background:var(--cream);box-shadow:inset 0 0 0 3px var(--amber),2px 2px 0 var(--ink)}
+.corners .num.feat{background:var(--plum);color:var(--amber);box-shadow:inset 0 0 0 3px var(--violet),2px 2px 0 var(--ink);font-size:13px}
+.corners h3{font-size:14px;letter-spacing:.08em;margin:2px 0 4px;color:var(--cream)}
+.corners p{font-size:13px;margin:0;color:var(--lav2)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stats span{font:11px/1 'Silkscreen',monospace;letter-spacing:.1em;color:var(--parch);border:2px solid var(--dusk2);padding:7px 9px 6px;background:var(--night)}
+
+/* camera tabs */
+.tabs{display:flex;gap:8px;margin-bottom:-2px;position:relative;z-index:1;flex-wrap:wrap}
+.tabs button{font:13px/1 'Silkscreen',monospace;letter-spacing:.12em;color:var(--lav2);background:var(--night);border:2px solid var(--dusk2);border-bottom-color:var(--cream);padding:12px 16px 11px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--amber);border-color:var(--cream);border-bottom-color:var(--ink)}
+.tabpanel{border:2px solid var(--cream);background:var(--ink);box-shadow:8px 8px 0 var(--ink);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:900px){.tabpanel{grid-template-columns:1fr}}
+.tabpanel img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.tabpanel .txt{padding:26px 24px}
+.tabpanel h3{font-size:22px;margin-bottom:12px;color:var(--amber)}
+.tabpanel p{font-size:14px;color:var(--parch)}
+.tabpanel .note{font-size:12px;color:var(--lav)}
+
+/* cockpit annotations */
+.cockpit{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:34px;align-items:start}
+@media (max-width:1000px){.cockpit{grid-template-columns:1fr}}
+.annot{position:relative;border:2px solid var(--cream);box-shadow:8px 8px 0 var(--ink)}
+.annot img{width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;display:grid;place-items:center;font:13px/1 'Silkscreen',monospace;color:var(--ink);background:var(--amber);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:default}
+.pin:hover,.pin.on{background:var(--cream)}
+@media (max-width:700px){.pin{width:18px;height:18px;font-size:10px;border-width:1px}}
+.legend-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:pin}
+.legend-list li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:10px 12px;border:2px solid var(--plum);background:var(--night)}
+.legend-list li.on{border-color:var(--amber)}
+.legend-list li::before{counter-increment:pin;content:counter(pin);width:26px;height:26px;display:grid;place-items:center;font:13px/1 'Silkscreen',monospace;color:var(--ink);background:var(--amber);box-shadow:2px 2px 0 var(--ink)}
+.legend-list b{display:block;font:13px/1.3 'Silkscreen',monospace;letter-spacing:.08em;color:var(--cream);font-weight:400;margin-bottom:3px}
+.legend-list span{font-size:13px;color:var(--lav2)}
+
+/* rival */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:44px;align-items:center}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.frame{border:2px solid var(--cream);box-shadow:8px 8px 0 var(--ink)}
+.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.ticks li{padding-left:26px;position:relative;font-size:14px;color:var(--parch)}
+.ticks li::before{content:'';position:absolute;left:0;top:7px;width:10px;height:10px;background:var(--teal);box-shadow:3px 3px 0 var(--ink)}
+.ticks li.v::before{background:var(--verm)}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.gallery{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.gallery{grid-template-columns:1fr}}
+.gallery figure{margin:0;background:var(--night);border:2px solid var(--dusk2);box-shadow:5px 5px 0 var(--ink)}
+.gallery button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.gallery img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.gallery figcaption{padding:10px 12px 11px;font-size:12px;color:var(--lav2);border-top:2px solid var(--plum)}
+.gallery figcaption b{display:block;font:12px/1.3 'Silkscreen',monospace;letter-spacing:.1em;color:var(--cream);font-weight:400;margin-bottom:2px}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(14,10,20,.92);display:grid;place-items:center;padding:24px}
+.lightbox[hidden]{display:none}
+.lightbox img{max-height:84vh;width:auto;max-width:100%;border:2px solid var(--cream);box-shadow:10px 10px 0 #000}
+.lightbox p{margin:14px 0 0;text-align:center;color:var(--parch);font-size:13px}
+.lightbox button{position:absolute;top:16px;right:16px}
+
+/* tech */
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:46px}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{padding:18px 14px 14px;background:var(--plum);border:2px solid var(--dusk2);box-shadow:5px 5px 0 var(--ink)}
+.tile b{display:block;font:30px/1 'Silkscreen',monospace;color:var(--amber);font-weight:400;margin-bottom:10px;white-space:nowrap}
+.tile span{font-size:12px;color:var(--lav2);line-height:1.5;display:block}
+.deep{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+@media (max-width:900px){.deep{grid-template-columns:1fr}}
+.deep .card h3{font-size:17px;color:var(--cream);margin-bottom:12px}
+.deep .card p{font-size:14px;color:var(--lav2)}
+.deep .card p:last-child{margin-bottom:0}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;color:var(--aqua2);background:var(--ink);padding:1px 5px;border:1px solid var(--dusk)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:2px;margin:14px 0 6px}
+.swatches i{display:block;aspect-ratio:1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.bayer{display:grid;grid-template-columns:repeat(4,30px);gap:2px;margin:14px 0 4px}
+.bayer i{height:30px;display:grid;place-items:center;font:12px/1 'Silkscreen',monospace;font-style:normal;color:var(--ink)}
+
+/* controls */
+.keys{width:100%;border-collapse:collapse;font-size:14px}
+.keys th{text-align:left;font:12px/1 'Silkscreen',monospace;letter-spacing:.14em;color:var(--amber);font-weight:400;padding:0 12px 12px 0;border-bottom:2px solid var(--violet)}
+.keys td{padding:12px 12px 12px 0;border-bottom:2px dashed var(--plum);vertical-align:middle;color:var(--parch)}
+.keys td:first-child{color:var(--cream);font-family:'Silkscreen',monospace;letter-spacing:.06em;font-size:13px;width:22%}
+kbd{display:inline-block;font:12px/1 'Silkscreen',monospace;letter-spacing:.06em;color:var(--ink);background:var(--cream);border:2px solid var(--ink);box-shadow:inset -2px -3px 0 var(--sand),2px 2px 0 var(--ink);padding:6px 8px 5px;margin:2px 4px 2px 0}
+.keys .or{color:var(--violet2);margin:0 4px}
+@media (max-width:700px){.keys th:nth-child(3),.keys td:nth-child(3){display:none}}
+@media (max-width:700px) and (pointer:coarse){.keys th:nth-child(2),.keys td:nth-child(2){display:none}.keys th:nth-child(3),.keys td:nth-child(3){display:table-cell}}
+details{border:2px solid var(--plum);background:var(--night);padding:14px 18px;margin-top:10px}
+details summary{cursor:pointer;font:13px/1.4 'Silkscreen',monospace;letter-spacing:.08em;color:var(--cream);list-style:none}
+details summary::before{content:'+ ';color:var(--amber)}
+details[open] summary::before{content:'- '}
+details p{margin:10px 0 0;font-size:14px;color:var(--lav2)}
+.faq{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:44px}
+@media (max-width:900px){.faq{grid-template-columns:1fr}}
+
+/* final cta */
+.final{padding:120px 0 110px;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.final canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+.final h2{font-size:clamp(36px,7vw,84px);text-shadow:4px 4px 0 var(--verm),8px 8px 0 var(--ink)}
+.final p{margin:22px auto 30px;color:var(--cream);text-shadow:2px 2px 0 var(--ink);max-width:560px}
+.final .ctas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+
+footer{padding:40px 0 54px;border-top:2px solid var(--plum);background:var(--ink);font-size:13px;color:var(--lav)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center}
+footer nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+footer a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Dusk Circuit, back to top"><img src="assets/icon.svg" alt="" width="28" height="28">DUSK CIRCUIT</a>
+    <ul>
+      <li><a href="#how">How it plays</a></li>
+      <li><a href="#circuit">The circuit</a></li>
+      <li><a href="#views">Cameras</a></li>
+      <li><a href="#tech">Under the hood</a></li>
+      <li><a href="https://github.com/nearbycoder/dusk-circuit">GitHub</a></li>
+    </ul>
+    <a class="btn primary" href="#play" data-play>▶ Play</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+    <div class="wrap hero-copy">
+      <span class="kicker">A 1:32 raceway at sundown</span>
+      <h1 id="hero-title">Dusk <span>Circuit</span></h1>
+      <p class="tag">You hold the power. The slot does the steering. Carry speed through the bends, lift before the tail steps out, and beat the teal car over five laps.</p>
+      <div class="ctas">
+        <a class="btn primary big" href="#play" data-play>▶ Play now</a>
+        <a class="btn ghost big" href="#how">How it plays</a>
+      </div>
+      <div class="badges" aria-label="At a glance">
+        <span>Free</span><span>Runs in your browser</span><span>Mouse · keys · touch</span><span>One 210 KB file</span>
+      </div>
+    </div>
+
+    <div class="screen" id="play">
+      <div class="screen-bar"><span class="live" aria-hidden="true"></span><span id="screenState">LIVE DEMO · REAL-TIME WEBGL2</span><span class="right">640×360 · 67 COLOURS</span></div>
+      <div class="glass" id="glass">
+        <img class="poster" src="assets/shots/chase.webp" width="1280" height="720" alt="Two slot cars side by side through a bend, sunset glowing through the hobby room windows.">
+        <iframe id="demo" title="Dusk Circuit, playable game" allow="fullscreen; autoplay" tabindex="-1"></iframe>
+        <div class="overlay" id="overlay">
+          <button class="btn primary big" id="playHere" type="button">▶ Play here</button>
+          <p>Then hold <b>left mouse</b> or <b>W</b> to race · <b>Space</b> changes camera · <b>Esc</b> pauses</p>
+        </div>
+      </div>
+      <div class="screen-actions">
+        <button type="button" id="fsBtn">⛶ Fullscreen</button>
+        <a href="play/">Open in its own tab ↗</a>
+        <span class="tip">Sound is off until you press <b>M</b>.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="kerb" aria-hidden="true"></div>
+
+  <section class="band" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">How it plays</span>
+        <h2 id="how-title">The slot does the steering</h2>
+        <p class="lead">Like the real thing, you only control the power. Racing is about judging how much speed a bend can take, and the second you can get back on the throttle.</p>
+      </div>
+      <div class="steps">
+        <article class="card step"><svg class="ico" data-icon="trigger" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Hold to go</h3><p>Left mouse, W or the throttle pad. Power ramps in over a quarter of a second, so short taps feather it through a corner.</p></article>
+        <article class="card step"><svg class="ico" data-icon="gauge" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Read the grip</h3><p>The grip a bend demands rises with speed squared and with how tight it is. Near the limit the tyres squeal, the body rolls, the grip lamp glows and the controller buzzes.</p></article>
+        <article class="card step"><svg class="ico" data-icon="slide" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Lift or slide</h3><p>Overdo it for a moment and the tail steps out and scrubs off speed. Stay over the limit and the guide pin pops out of the slot.</p></article>
+        <article class="card step"><svg class="ico" data-icon="clock" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Meet the marshal</h3><p>A deslot costs about two seconds while the car is lifted back into its lane. You never gain lap distance while you're off the track.</p></article>
+      </div>
+      <div class="callout"><b>Brake</b><span>Right mouse, S or the brake pad. Brake beats throttle when you hold both. The motor brake is fierce: lights glow, the nose dips and the motor note drops.</span></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="circuit" aria-labelledby="circuit-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">The circuit</span>
+        <h2 id="circuit-title">17.7 metres of plastic track</h2>
+        <p class="lead">A figure-eight with a bridge, built when the page loads. Below is a real flying lap recorded from the game: the cars are where the simulation put them, frame by frame.</p>
+      </div>
+      <div class="circuit">
+        <div class="map">
+          <svg id="map" role="img" aria-label="Map of the Dusk Circuit figure-eight with the recorded lap replaying"></svg>
+          <div class="cap"><span>Replay · <b id="lapLbl">7.10 s</b> flying lap</span><span>Speed <b id="spdLbl">0</b> km/h <span class="muted">(1:32)</span></span></div>
+          <div class="speed"><canvas id="speed" width="320" height="44" role="img" aria-label="Speed trace of the recorded lap: fast on the straights and the downhill, slowest in the hairpin"></canvas><div class="legend"><span>Start line</span><span>Speed through the lap</span><span>Finish</span></div></div>
+        </div>
+        <div>
+          <ol class="corners" id="corners">
+            <li data-c="sf"><span class="num feat">S/F</span><div><h3>Start-finish straight</h3><p>Gantry, pit garages and the grandstand. Lap timing starts and stops on the chequered line.</p></div></li>
+            <li data-c="1"><span class="num">1</span><div><h3>Climb</h3><p>A long left that starts the climb onto the bridge. Flat if you're brave, a feather if the tail twitches.</p></div></li>
+            <li data-c="bridge"><span class="num feat">↗</span><div><h3>The bridge and the plunge</h3><p>11 cm of clearance over the lower track, then the fastest part of the lap: a downhill run at about 335 km/h scale.</p></div></li>
+            <li data-c="2"><span class="num">2</span><div><h3>Hairpin</h3><p>Bottom of the hill. Brake hard, wait for the exit, then squeeze. Most races are won or lost here.</p></div></li>
+            <li data-c="3"><span class="num">3</span><div><h3>Underpass</h3><p>A medium right that dives under the bridge. A short lift, then power early.</p></div></li>
+            <li data-c="4"><span class="num">4</span><div><h3>Esses</h3><p>A sweeping left then right (4 and 5). Carry speed and keep the car tidy.</p></div></li>
+            <li data-c="6"><span class="num">6</span><div><h3>Carousel</h3><p>A double left (6 and 7) back onto the straight. Lift early, then power out.</p></div></li>
+          </ol>
+          <div class="stats"><span>7 corners</span><span>Lanes equal to 0.17 cm</span><span>Bridge clearance 11 cm</span><span>Lap ≈ 7 s</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="views" aria-labelledby="views-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Three cameras</span>
+        <h2 id="views-title">Watch from the rafters or the bonnet</h2>
+        <p class="lead">Press Space to cycle. Views blend over a second, or fade quickly if you turn on reduced motion.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Camera views">
+        <button role="tab" id="tab-over" aria-controls="panel-view" aria-selected="false" data-view="over">Overhead</button>
+        <button role="tab" id="tab-chase" aria-controls="panel-view" aria-selected="true" data-view="chase">Chase</button>
+        <button role="tab" id="tab-bonnet" aria-controls="panel-view" aria-selected="false" data-view="bonnet">Bonnet</button>
+      </div>
+      <div class="tabpanel" id="panel-view" role="tabpanel" aria-labelledby="tab-chase">
+        <img id="viewImg" src="assets/shots/chase.webp" width="1280" height="720" alt="" loading="lazy">
+        <div class="txt"><h3 id="viewTitle">Chase</h3><p id="viewText"></p><p class="note" id="viewNote"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="cockpit" aria-labelledby="cockpit-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Instruments</span>
+        <h2 id="cockpit-title">Every needle is real</h2>
+        <p class="lead">The dashboard, map and controller are drawn pixel by pixel from the live simulation. Nothing is faked for show.</p>
+      </div>
+      <div class="cockpit">
+        <div class="annot" id="annot">
+          <img src="assets/shots/bonnet.webp" width="1280" height="720" alt="The bonnet camera: the vermilion bonnet, the dashboard with speedometer, rev counter and lap readout, the track map and the handheld controller." loading="lazy">
+        </div>
+        <ol class="legend-list" id="legend">
+          <li data-x="7.4" data-y="7.2"><div><b>Race status</b><span>Position, lap, lap time, best lap and the live gap to the rival.</span></div></li>
+          <li data-x="8.6" data-y="89.5"><div><b>Track map</b><span>Both cars at their real positions, with the next corner lit.</span></div></li>
+          <li data-x="35.9" data-y="90.5"><div><b>Speedometer</b><span>1:32 scale km/h, straight from the car's speed.</span></div></li>
+          <li data-x="50" data-y="86.5"><div><b>Lap readout</b><span>Lap count, running time and best lap.</span></div></li>
+          <li data-x="47.6" data-y="96.4"><div><b>Grip lamp</b><span>Amber near the limit, flashing red when the tail lets go.</span></div></li>
+          <li data-x="64" data-y="90.5"><div><b>Motor RPM</b><span>Follows the wheels, with a flare at launch and when the rear spins.</span></div></li>
+          <li data-x="96" data-y="88"><div><b>Your controller</b><span>The trigger follows the throttle, the brake lamp reacts instantly, and the coiled cable bounces as you accelerate.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="rival" aria-labelledby="rival-title">
+    <div class="wrap split">
+      <div>
+        <span class="kicker">The rival</span>
+        <h2 id="rival-title" style="font-size:clamp(30px,4.4vw,48px);text-shadow:3px 3px 0 var(--ink)">Teal, gold and on the same physics</h2>
+        <p class="lead" style="margin-top:18px">The rival doesn't cheat. It reads a speed map of its lane, brakes for corners and gets back on the power on the exit, all through the same tyres, motor and slot as you.</p>
+        <ul class="ticks">
+          <li>Now and then it overcooks an entry and slides, or hesitates on the way out.</li>
+          <li>Once in a while it lunges at the hairpin and pops out of the slot.</li>
+          <li class="v">Five laps, a three-light start and a compact results card. Hold the throttle to go again.</li>
+          <li class="v">Your best clean lap (one without a deslot) is saved in your browser.</li>
+        </ul>
+      </div>
+      <img class="frame" src="assets/shots/results.webp" width="1280" height="720" alt="The results card after five laps: race time, best lap, the rival's time, deslots and the lap list." loading="lazy">
+    </div>
+  </section>
+
+  <div class="chequer" aria-hidden="true"></div>
+
+  <section class="band alt" id="room" aria-labelledby="room-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">The hobby room</span>
+        <h2 id="room-title">A model railway room at golden hour</h2>
+        <p class="lead">Low sun through sash windows lays warm bands across the flocked grass. Violet shade pools under the bridge. Lamps and pit garages glow amber. Every tree, rock, screw and coil of controller cable is generated as the page loads.</p>
+      </div>
+      <div class="gallery" id="gallery">
+        <figure><button type="button" data-full="assets/shots/sunset.webp"><img src="assets/shots/sunset.webp" width="1280" height="720" alt="Sunset through the sash windows behind the carousel kerbs." loading="lazy"></button><figcaption><b>The windows</b>The sun sits low in the glazing. Its light, mullions and all, lands on the table.</figcaption></figure>
+        <figure><button type="button" data-full="assets/shots/bridge.webp"><img src="assets/shots/bridge.webp" width="1280" height="720" alt="The lower track running under the bridge between its piers." loading="lazy"></button><figcaption><b>The underpass</b>A real bridge, not a junction. Piers stand clear of the lower lane.</figcaption></figure>
+        <figure><button type="button" data-full="assets/shots/pits.webp"><img src="assets/shots/pits.webp" width="1280" height="720" alt="Lit pit garages with mechanics, and the grandstand crowd behind them." loading="lazy"></button><figcaption><b>Pit row</b>Five lit garages, a pit wall and the Corvelle grandstand.</figcaption></figure>
+        <figure><button type="button" data-full="assets/shots/start.webp"><img src="assets/shots/start.webp" width="1280" height="720" alt="Both cars on the grid under the start gantry with three red lights lit." loading="lazy"></button><figcaption><b>Three lights</b>A three-light start under the gantry, then green.</figcaption></figure>
+        <figure><button type="button" data-full="assets/shots/deslot.webp"><img src="assets/shots/deslot.webp" width="1280" height="720" alt="The red car popped out of its slot at the hairpin in a puff of smoke, with a recovery countdown." loading="lazy"></button><figcaption><b>Deslot</b>Sparks, a puff of smoke and a clear countdown until you're back in the slot.</figcaption></figure>
+        <figure><button type="button" data-full="assets/shots/cable.webp"><img src="assets/shots/cable.webp" width="1280" height="720" alt="A coiled controller cable running from the power base across the flock to the table edge." loading="lazy"></button><figcaption><b>Coiled cable</b>The power base and its coiled leads make the scale obvious.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="tech" aria-labelledby="tech-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Under the hood</span>
+        <h2 id="tech-title">One file. No libraries. No images.</h2>
+        <p class="lead">The whole game is a single HTML file: raw WebGL2 for the world, Canvas 2D for the instruments, Web Audio for the sound. Everything you see is drawn by code.</p>
+      </div>
+      <div class="tiles">
+        <div class="tile"><b>1</b><span>HTML file, about 210 KB. No build step.</span></div>
+        <div class="tile"><b>0</b><span>Libraries and image assets.</span></div>
+        <div class="tile"><b>67</b><span>Palette colours. Every final pixel uses one.</span></div>
+        <div class="tile"><b>240 Hz</b><span>Fixed-step physics. Same lap times at any frame rate.</span></div>
+        <div class="tile"><b>0.17cm</b><span>Lane length difference over a 17.7 m lap.</span></div>
+        <div class="tile"><b>105k</b><span>Triangles generated at load.</span></div>
+      </div>
+      <div class="deep">
+        <article class="card"><h3>A track that closes itself</h3><p>The layout is a list of straights and arcs. Their curvature is smoothed so nothing kinks, integrated into a path, and two straights are solved so the loop closes exactly. Elevation and banking get the same smoothing.</p><p>Because a figure-eight turns left as much as it turns right, the inside and outside lanes come out the same length. Each slot is its own arc-length spline.</p></article>
+        <article class="card"><h3>Light through real windows</h3><p>Sunlight is worked out per pixel: each point traces toward a low sun and checks the window panes, so the warm bands on the table line up with the glazing bars. A shadow map adds long shadows, and a top-down height map pools violet shade under the bridge and the trees.</p></article>
+        <article class="card"><h3>Pixels on purpose</h3><p>The scene renders at about 340 px tall. A post pass outlines the cars, then snaps every colour to the best pair of palette entries through a 64³ lookup table built in OKLab, and dithers between them with a 4×4 Bayer matrix.</p><div class="swatches" id="swatches" aria-label="The 67-colour palette"></div><div class="bayer" id="bayer" aria-label="The 4 by 4 Bayer matrix"></div></article>
+        <article class="card"><h3>Physics you can feel</h3><p>A DC-motor torque curve, drag, slope and a grip budget boosted by the car's magnet. Brief excess becomes a tail slide that scrubs speed; sustained excess pops the guide out. The rival runs the same model with a speed map of its lane and the occasional human mistake.</p><p class="muted">Sound is synthesised too: motor whine tied to RPM, rail chatter, tyre squeal, clicks over every track joint.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="controls" aria-labelledby="controls-title">
+    <div class="wrap faq">
+      <div>
+        <span class="kicker">Controls</span>
+        <h2 id="controls-title" style="font-size:clamp(30px,4.4vw,48px);text-shadow:3px 3px 0 var(--ink);margin-bottom:28px">Hold, lift, brake</h2>
+        <table class="keys">
+          <thead><tr><th scope="col">Action</th><th scope="col">Mouse &amp; keys</th><th scope="col">Touch</th></tr></thead>
+          <tbody>
+            <tr><td>Throttle</td><td><kbd>Left mouse</kbd><span class="or">or</span><kbd>W</kbd><kbd>↑</kbd></td><td>Throttle pad</td></tr>
+            <tr><td>Brake</td><td><kbd>Right mouse</kbd><span class="or">or</span><kbd>S</kbd><kbd>↓</kbd></td><td>Brake pad</td></tr>
+            <tr><td>Camera</td><td><kbd>Space</kbd></td><td>CAM</td></tr>
+            <tr><td>Restart</td><td><kbd>R</kbd></td><td>R</td></tr>
+            <tr><td>Pause</td><td><kbd>Esc</kbd></td><td>II</td></tr>
+            <tr><td>Sound</td><td><kbd>M</kbd></td><td>Sound button</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <span class="kicker">Questions</span>
+        <details><summary>Does it work on a phone?</summary><p>Yes. Big throttle and brake pads appear on touch screens, and you can hold both at once. Landscape is best.</p></details>
+        <details><summary>Why is there no sound?</summary><p>Sound starts off and only begins after you press M or the sound button. It also pauses whenever the game or the tab does.</p></details>
+        <details><summary>What counts as a clean lap?</summary><p>A lap with no deslot. Your best one is kept in your browser's local storage. If storage is blocked, the game still works and just forgets it later.</p></details>
+        <details><summary>Will it run on my laptop?</summary><p>It needs WebGL2, which modern browsers have. If frames get slow it drops its internal resolution on its own.</p></details>
+        <details><summary>Can I read the code?</summary><p>Yes, all of it, in one file. It's on <a href="https://github.com/nearbycoder/dusk-circuit">GitHub</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-title">
+    <canvas id="sky2" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h2 id="final-title">Hold to race</h2>
+      <p>Five laps, one rival and one sunset that never quite ends.</p>
+      <div class="ctas">
+        <a class="btn primary big" href="#play" data-play>▶ Play now</a>
+        <a class="btn big" href="https://github.com/nearbycoder/dusk-circuit">View the source</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b class="pix" style="color:var(--cream)">Dusk Circuit</b> · a slot car race in one HTML file.</span>
+    <nav aria-label="Footer"><a href="play/">Play full window</a><a href="https://github.com/nearbycoder/dusk-circuit">Source on GitHub</a><a href="#top">Back to top</a></nav>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot">
+  <button class="btn" type="button" id="lbClose">Close ✕</button>
+  <figure style="margin:0"><img id="lbImg" src="data:," alt=""><p id="lbCap"></p></figure>
+</div>
+
+<script>
+'use strict';
+const DATA = {"palette":[920084,1708576,2497070,3417150,4534863,5784420,7231608,8876174,10718118,12758463,14536918,16051169,16775404,15260092,13942680,3021332,4531738,6173729,8013097,9853490,11694655,13339728,14723174,15909498,16768150,16773056,16098632,15238447,13132074,10503460,4854818,7216428,9840182,12726834,14436912,15757386,16292472,14182522,10504304,7223398,2894876,4407590,6052402,7828542,9670732,11512414,13222520,14735512,796204,1195333,1595230,2061690,3118739,5814444,9886923,2636380,4151942,9069592,12554014,15252534,16507002,2762800,3946820,5722974,8157316,11052462,14079196],"track":{"DS":0.5,"step":8,"len":1769,"sF":72,"upS":439.9808831306687,"loS":1119.499686132855,"board":{"x0":-398,"x1":398,"z0":-240,"z1":214},"lake":{"x":177.9049411361936,"z":-8,"R":56},"centre":[[-271,150.7],[-267,151],[-263,151.1],[-259,151.2],[-255,151.2],[-251,151.2],[-247,151.2],[-243,151.2],[-239,151.2],[-235,151.2],[-231,151.2],[-227,151.2],[-223,151.2],[-219,151.2],[-215,151.2],[-211,151.2],[-207,151.2],[-203,151.2],[-199,151.2],[-195,151.2],[-191,151.2],[-187,151.2],[-183,151.2],[-179,151.2],[-175,151.2],[-171,151.2],[-167,151.2],[-163,151.2],[-159,151.2],[-155,151.2],[-151,151.2],[-147,151.2],[-143,151.2],[-139,151.2],[-135,151.2],[-131,151.2],[-127,151.2],[-123,151.2],[-119,151.2],[-115,151.2],[-111,151.2],[-107,151.2],[-103,151.2],[-99,151.2],[-95,151.2],[-91,151.2],[-87,151.2],[-83,151.2],[-79,151.2],[-75,151.2],[-71,151.2],[-67,151.2],[-63,151.2],[-59,151.2],[-55,151.1],[-51,151],[-47,150.9],[-43,150.6],[-39,150.2],[-35.1,149.7],[-31.1,149],[-27.2,148],[-23.4,146.9],[-19.6,145.6],[-15.9,144.1],[-12.3,142.4],[-8.8,140.5],[-5.3,138.5],[-2,136.2],[1.2,133.8],[4.3,131.3],[7.3,128.7],[10.3,126],[13.2,123.3],[16.1,120.5],[18.9,117.7],[21.7,114.9],[24.6,112],[27.4,109.2],[30.2,106.4],[33.1,103.5],[35.9,100.7],[38.7,97.9],[41.5,95.1],[44.4,92.2],[47.2,89.4],[50,86.6],[52.9,83.7],[55.7,80.9],[58.5,78.1],[61.3,75.3],[64.2,72.4],[67,69.6],[69.8,66.8],[72.7,63.9],[75.5,61.1],[78.3,58.3],[81.1,55.5],[84,52.6],[86.8,49.8],[89.6,47],[92.5,44.1],[95.3,41.3],[98.1,38.5],[100.9,35.7],[103.8,32.8],[106.6,30],[109.4,27.2],[112.3,24.3],[115.1,21.5],[117.9,18.7],[120.7,15.9],[123.6,13],[126.4,10.2],[129.2,7.4],[132.1,4.5],[134.9,1.7],[137.7,-1.1],[140.5,-3.9],[143.4,-6.8],[146.2,-9.6],[149,-12.4],[151.9,-15.3],[154.7,-18.1],[157.5,-20.9],[160.3,-23.7],[163.2,-26.6],[166,-29.4],[168.8,-32.2],[171.7,-35.1],[174.5,-37.9],[177.3,-40.7],[180.1,-43.5],[183,-46.4],[185.8,-49.2],[188.6,-52],[191.5,-54.9],[194.3,-57.7],[197.1,-60.5],[199.9,-63.3],[202.8,-66.2],[205.6,-69],[208.4,-71.8],[211.3,-74.7],[214.1,-77.5],[216.9,-80.3],[219.7,-83.1],[222.6,-86],[225.4,-88.8],[228.2,-91.6],[231.1,-94.5],[233.9,-97.3],[236.7,-100.1],[239.5,-102.9],[242.4,-105.8],[245.2,-108.6],[248,-111.4],[250.9,-114.3],[253.7,-117.1],[256.5,-119.9],[259.3,-122.7],[262.2,-125.6],[265,-128.4],[267.8,-131.2],[270.7,-134],[273.6,-136.8],[276.6,-139.4],[279.7,-142],[282.9,-144.3],[286.3,-146.4],[289.9,-148.2],[293.6,-149.6],[297.5,-150.6],[301.5,-151.1],[305.5,-151.2],[309.4,-150.7],[313.3,-149.7],[317,-148.3],[320.6,-146.4],[323.8,-144.1],[326.8,-141.4],[329.3,-138.3],[331.5,-135],[333.3,-131.4],[334.6,-127.6],[335.4,-123.7],[335.7,-119.7],[335.6,-115.7],[335.1,-111.7],[334.2,-107.8],[333.1,-104],[331.7,-100.2],[330.2,-96.5],[328.6,-92.8],[327,-89.2],[325.3,-85.6],[323.6,-82],[321.9,-78.3],[320.2,-74.7],[318.5,-71.1],[316.9,-67.5],[315.2,-63.8],[313.5,-60.2],[311.8,-56.6],[310.1,-53],[308.4,-49.3],[306.7,-45.7],[305,-42.1],[303.3,-38.5],[301.6,-34.8],[299.9,-31.2],[298.2,-27.6],[296.6,-24],[294.9,-20.3],[293.2,-16.7],[291.5,-13.1],[289.8,-9.5],[288.1,-5.8],[286.4,-2.2],[284.7,1.4],[283,5],[281.3,8.7],[279.6,12.3],[278,15.9],[276.3,19.5],[274.6,23.2],[272.9,26.8],[271.2,30.4],[269.5,34],[267.8,37.7],[266.1,41.3],[264.4,44.9],[262.7,48.5],[261,52.1],[259.2,55.7],[257.4,59.3],[255.5,62.8],[253.4,66.2],[251.1,69.5],[248.7,72.7],[246,75.6],[243.1,78.4],[240,80.9],[236.7,83.2],[233.3,85.2],[229.6,86.9],[225.9,88.2],[222,89.3],[218.1,90],[214.1,90.4],[210.1,90.5],[206.1,90.3],[202.2,89.7],[198.3,88.7],[194.5,87.5],[190.8,86],[187.2,84.1],[183.8,82],[180.5,79.8],[177.4,77.3],[174.4,74.7],[171.4,72],[168.5,69.2],[165.6,66.4],[162.8,63.6],[160,60.8],[157.1,58],[154.3,55.1],[151.5,52.3],[148.7,49.5],[145.8,46.6],[143,43.8],[140.2,41],[137.3,38.2],[134.5,35.3],[131.7,32.5],[128.9,29.7],[126,26.8],[123.2,24],[120.4,21.2],[117.6,18.3],[114.7,15.5],[111.9,12.7],[109.1,9.9],[106.2,7],[103.4,4.2],[100.6,1.4],[97.8,-1.5],[94.9,-4.3],[92.1,-7.1],[89.3,-9.9],[86.4,-12.8],[83.6,-15.6],[80.8,-18.4],[77.9,-21.2],[75,-24],[72.1,-26.7],[69.1,-29.4],[66.1,-32],[62.9,-34.4],[59.6,-36.7],[56.2,-38.8],[52.8,-40.8],[49.2,-42.6],[45.5,-44.2],[41.7,-45.5],[37.9,-46.7],[34,-47.6],[30.1,-48.3],[26.1,-48.9],[22.1,-49.2],[18.1,-49.3],[14.1,-49.2],[10.1,-49],[6.2,-48.6],[2.2,-48],[-1.7,-47.2],[-5.6,-46.3],[-9.5,-45.2],[-13.3,-44],[-17,-42.7],[-20.7,-41.1],[-24.4,-39.5],[-28,-37.7],[-31.5,-35.7],[-34.9,-33.7],[-38.2,-31.5],[-41.6,-29.3],[-44.9,-27],[-48.1,-24.7],[-51.4,-22.5],[-54.8,-20.3],[-58.2,-18.1],[-61.6,-16.1],[-65.2,-14.3],[-68.8,-12.5],[-72.4,-10.9],[-76.2,-9.5],[-80,-8.2],[-83.8,-7.1],[-87.7,-6.1],[-91.6,-5.3],[-95.5,-4.6],[-99.5,-4],[-103.5,-3.6],[-107.5,-3.3],[-111.4,-3.1],[-115.4,-3],[-119.4,-2.9],[-123.4,-2.9],[-127.4,-2.9],[-131.4,-2.9],[-135.4,-2.9],[-139.4,-2.9],[-143.4,-2.9],[-147.4,-2.9],[-151.4,-2.9],[-155.4,-2.9],[-159.4,-2.9],[-163.4,-2.9],[-167.4,-2.9],[-171.4,-2.9],[-175.4,-2.9],[-179.4,-2.9],[-183.4,-2.9],[-187.4,-2.9],[-191.4,-2.9],[-195.4,-2.9],[-199.4,-2.9],[-203.4,-2.9],[-207.4,-2.9],[-211.4,-2.9],[-215.4,-2.9],[-219.5,-2.9],[-223.5,-2.9],[-227.5,-2.9],[-231.5,-2.9],[-235.5,-2.9],[-239.5,-2.9],[-243.5,-2.9],[-247.5,-2.9],[-251.5,-2.9],[-255.5,-2.9],[-259.5,-2.9],[-263.5,-2.8],[-267.4,-2.7],[-271.4,-2.4],[-275.4,-2.1],[-279.4,-1.6],[-283.3,-0.8],[-287.2,0.1],[-291.1,1.2],[-294.8,2.6],[-298.5,4.2],[-302,6],[-305.5,8.1],[-308.8,10.4],[-311.9,12.8],[-314.9,15.5],[-317.7,18.3],[-320.3,21.3],[-322.8,24.5],[-325,27.8],[-327,31.3],[-328.9,34.8],[-330.4,38.5],[-331.8,42.3],[-332.9,46.1],[-333.8,50],[-334.5,53.9],[-335,57.9],[-335.3,61.9],[-335.6,65.9],[-335.7,69.9],[-335.7,73.9],[-335.7,77.9],[-335.6,81.9],[-335.4,85.9],[-335.1,89.9],[-334.6,93.8],[-333.9,97.8],[-333,101.7],[-332,105.5],[-330.6,109.3],[-329.1,113],[-327.3,116.6],[-325.3,120],[-323.1,123.4],[-320.7,126.5],[-318.1,129.6],[-315.3,132.4],[-312.3,135.1],[-309.2,137.6],[-305.9,139.9],[-302.5,142],[-298.9,143.8],[-295.3,145.5],[-291.6,146.9],[-287.7,148.1],[-283.8,149],[-279.9,149.7],[-276,150.3],[-272,150.7]],"corners":[{"n":1,"dir":1,"d0":151.5,"d1":213,"x":-20.55,"z":145.98,"ox":-0.34,"oz":-0.94},{"n":2,"dir":-1,"d0":587,"d1":696,"x":304.46,"z":-151.2,"ox":-0.03,"oz":1.0},{"n":3,"dir":-1,"d0":866,"d1":970.5,"x":238.0,"z":82.39,"ox":-0.56,"oz":-0.83},{"n":4,"dir":1,"d0":1112.5,"d1":1231,"x":48.72,"z":-42.79,"ox":-0.41,"oz":0.91},{"n":5,"dir":-1,"d0":1250.5,"d1":1308,"x":-67.86,"z":-12.96,"ox":-0.42,"oz":-0.91},{"n":6,"dir":1,"d0":1468,"d1":1576,"x":-296.19,"z":3.18,"ox":0.4,"oz":0.92},{"n":7,"dir":1,"d0":1592,"d1":1700,"x":-329.69,"z":111.61,"ox":0.92,"oz":-0.4}]},"ghost":{"fps":30,"lapTime":7.1,"frames":[[-198.3,155.7,-0.003,272,-203.5,146.7,-0.001,261,7],[-189.2,155.7,0,273,-194.8,146.7,0,263,16.1],[-180.1,155.7,0.001,273,-186,146.7,0,264,25.2],[-171,155.7,0.002,274,-177.2,146.7,0,265,34.3],[-161.8,155.7,0.002,274,-168.3,146.7,0,267,43.5],[-152.7,155.7,0.001,274,-159.4,146.7,0,268,52.6],[-143.5,155.7,0.001,275,-150.5,146.7,0,268,61.8],[-134.4,155.7,0.001,275,-141.5,146.7,0,269,70.9],[-125.2,155.7,0,275,-132.5,146.7,0,270,80.1],[-116,155.7,0,275,-123.5,146.7,0,271,89.3],[-106.8,155.7,0,276,-114.5,146.7,0,271,98.5],[-97.6,155.7,0,276,-105.4,146.7,0,272,107.6],[-88.4,155.7,0,276,-96.3,146.7,0,272,116.8],[-79.3,155.7,0,276,-87.2,146.7,0,273,126],[-70.1,155.7,0,275,-78.1,146.7,0,273,135.2],[-60.9,155.7,-0.007,273,-69,146.7,-0.001,272,144.4],[-51.9,155.5,-0.034,268,-60.1,146.7,-0.009,263,153.4],[-43.1,155,-0.089,262,-51.5,146.5,-0.037,253,162.2],[-34.6,154,-0.174,258,-43.3,146,-0.095,247,170.9],[-26.2,152.3,-0.277,255,-35.2,145,-0.184,242,179.4],[-18.2,149.8,-0.387,253,-27.5,143.3,-0.292,238,187.9],[-10.5,146.5,-0.498,252,-20,140.9,-0.408,235,196.3],[-3.2,142.4,-0.602,252,-13,137.7,-0.522,234,204.7],[3.7,137.6,-0.692,253,-6.3,133.7,-0.627,234,213.1],[10.2,132.3,-0.756,253,0,129.1,-0.711,235,221.5],[16.4,126.6,-0.79,253,5.9,124,-0.766,236,229.9],[22.4,120.7,-0.8,253,11.7,118.6,-0.792,237,238.4],[28.3,114.7,-0.799,253,17.3,113.1,-0.798,238,246.8],[34.3,108.8,-0.795,253,22.9,107.5,-0.796,239,255.2],[40.2,102.8,-0.791,252,28.5,101.8,-0.792,240,263.7],[46.1,96.9,-0.789,252,34.1,96.2,-0.79,241,272.1],[52,91,-0.787,252,39.8,90.5,-0.788,241,280.4],[57.9,85.1,-0.786,252,45.5,84.8,-0.786,242,288.8],[63.8,79.2,-0.785,252,51.1,79.1,-0.786,243,297.2],[69.8,73.2,-0.785,253,56.9,73.4,-0.785,244,305.6],[75.7,67.2,-0.785,254,62.6,67.6,-0.785,246,314.1],[81.7,61.2,-0.785,256,68.5,61.8,-0.785,248,322.6],[87.8,55.2,-0.785,258,74.3,55.9,-0.785,250,331.2],[93.9,49.1,-0.785,259,80.2,50,-0.785,252,339.8],[100,42.9,-0.785,261,86.2,44,-0.785,254,348.5],[106.2,36.8,-0.785,263,92.2,38,-0.785,256,357.2],[112.4,30.6,-0.785,264,98.3,32,-0.785,258,366],[118.7,24.3,-0.785,265,104.4,25.8,-0.785,260,374.8],[124.9,18,-0.785,266,110.5,19.7,-0.785,262,383.7],[131.2,11.8,-0.785,267,116.7,13.5,-0.785,263,392.6],[137.5,5.4,-0.785,268,123,7.3,-0.785,264,401.5],[143.9,-0.9,-0.785,269,129.2,1,-0.785,266,410.5],[150.2,-7.2,-0.785,270,135.5,-5.2,-0.785,267,419.4],[156.6,-13.6,-0.785,271,141.8,-11.5,-0.785,268,428.5],[163,-20,-0.785,273,148.1,-17.9,-0.785,269,437.5],[169.5,-26.5,-0.785,274,154.5,-24.2,-0.785,270,446.6],[175.9,-33,-0.785,277,160.9,-30.6,-0.785,272,455.8],[182.5,-39.5,-0.785,279,167.3,-37,-0.785,274,465.1],[189.1,-46.1,-0.785,281,173.8,-43.5,-0.785,277,474.4],[195.7,-52.7,-0.785,284,180.3,-50.1,-0.785,279,483.9],[202.4,-59.4,-0.785,286,186.9,-56.7,-0.785,282,493.4],[209.1,-66.2,-0.785,288,193.6,-63.3,-0.785,284,502.9],[215.9,-72.9,-0.785,290,200.3,-70,-0.785,286,512.5],[222.7,-79.8,-0.785,291,207,-76.8,-0.785,288,522.2],[229.6,-86.6,-0.785,292,213.8,-83.6,-0.785,290,531.9],[236.4,-93.4,-0.785,285,220.6,-90.4,-0.785,291,541.6],[242.9,-99.9,-0.785,272,227.5,-97.3,-0.785,293,550.8],[249.1,-106.1,-0.786,257,234.3,-104.1,-0.785,290,559.6],[254.9,-111.9,-0.786,242,241,-110.8,-0.785,278,567.9],[260.4,-117.4,-0.786,226,247.3,-117.1,-0.786,263,575.7],[265.5,-122.5,-0.786,210,253.3,-123.1,-0.786,247,582.9],[270.2,-127.2,-0.778,194,258.9,-128.6,-0.785,230,589.6],[274.7,-131.5,-0.754,181,264.1,-133.8,-0.777,214,595.8],[279,-135.4,-0.704,172,269.1,-138.6,-0.748,200,601.6],[283.5,-138.9,-0.618,170,273.9,-142.9,-0.692,193,607.3],[288.2,-142,-0.49,169,278.9,-146.8,-0.602,189,613],[293.2,-144.4,-0.323,170,284.2,-150.1,-0.479,188,618.6],[298.6,-145.9,-0.126,171,289.8,-152.8,-0.332,188,624.3],[304.2,-146.5,0.089,173,295.8,-154.6,-0.166,189,630],[309.9,-145.8,0.309,173,302,-155.4,0.01,191,635.8],[315.3,-144,0.528,173,308.4,-155.2,0.192,193,641.5],[320.2,-141.1,0.745,173,314.7,-153.8,0.375,193,647.3],[324.5,-137.2,0.96,174,320.6,-151.3,0.556,193,653.1],[327.8,-132.4,1.176,175,326,-147.9,0.736,193,658.9],[330.1,-127,1.393,178,330.7,-143.5,0.915,193,664.8],[331.2,-121.1,1.6,182,334.6,-138.4,1.094,194,670.8],[331.2,-114.9,1.778,188,337.5,-132.6,1.274,195,677],[330,-108.6,1.913,195,339.4,-126.3,1.455,198,683.4],[327.9,-102.3,1.993,203,340.2,-119.7,1.627,203,690.1],[325.3,-95.9,2.028,210,339.9,-112.8,1.781,209,697],[322.3,-89.4,2.034,216,338.5,-105.8,1.905,216,704.1],[319.2,-82.8,2.027,222,336.2,-98.8,1.986,223,711.4],[316,-76,2.019,227,333.3,-91.9,2.024,229,718.9],[312.7,-69.1,2.014,231,330.1,-84.8,2.032,234,726.5],[309.4,-62.1,2.011,236,326.7,-77.7,2.026,239,734.3],[306,-54.9,2.008,239,323.3,-70.4,2.019,242,742.2],[302.6,-47.6,2.007,243,319.8,-63.1,2.014,246,750.3],[299.2,-40.2,2.007,246,316.3,-55.6,2.011,248,758.4],[295.7,-32.8,2.006,249,312.8,-48.1,2.009,251,766.7],[292.2,-25.2,2.007,251,309.2,-40.4,2.008,254,775],[288.6,-17.6,2.007,254,305.6,-32.7,2.007,256,783.4],[285,-9.9,2.007,256,302,-25,2.007,258,791.9],[281.4,-2.1,2.007,258,298.4,-17.2,2.007,259,800.5],[277.7,5.7,2.007,260,294.7,-9.3,2.007,261,809.1],[274.1,13.6,2.007,261,291,-1.4,2.007,263,817.8],[270.4,21.5,2.007,262,287.3,6.6,2.007,264,826.6],[266.7,29.4,2.007,257,283.5,14.6,2.007,265,835.2],[263.2,36.9,2.007,243,279.8,22.6,2.007,266,843.6],[259.9,44,2.011,226,276,30.6,2.007,267,851.3],[256.7,50.5,2.028,212,272.3,38.6,2.007,260,858.6],[253.6,56.7,2.068,205,268.8,46.2,2.01,245,865.5],[250.2,62.5,2.142,202,265.4,53.3,2.024,230,872.3],[246.4,68,2.252,200,262,60,2.061,221,879],[242.1,73,2.391,200,258.4,66.3,2.128,217,885.7],[237,77.4,2.547,202,254.5,72.3,2.227,214,892.4],[231.4,81,2.71,203,250,77.7,2.348,213,899.1],[225.1,83.7,2.874,204,244.9,82.6,2.482,213,905.9],[218.6,85.4,3.038,205,239.1,86.9,2.623,215,912.7],[211.8,86,-3.083,205,232.8,90.3,2.764,217,919.6],[204.9,85.6,-2.92,207,226,92.8,2.907,218,926.4],[198.2,84.1,-2.757,210,218.9,94.4,3.048,218,933.4],[191.6,81.5,-2.603,214,211.7,95,-3.094,219,940.4],[185.3,77.8,-2.475,219,204.4,94.5,-2.953,220,947.6],[179.4,73.4,-2.388,224,197.1,93.1,-2.809,222,955],[173.8,68.3,-2.344,230,190.1,90.6,-2.669,226,962.6],[168.2,62.9,-2.331,234,183.3,87.1,-2.541,231,970.4],[162.7,57.3,-2.335,238,176.9,82.7,-2.437,236,978.2],[157.1,51.6,-2.342,242,170.7,77.7,-2.37,241,986.2],[151.3,45.9,-2.348,245,164.8,72.1,-2.34,245,994.4],[145.5,40,-2.351,248,159,66.3,-2.335,249,1002.6],[139.7,34.1,-2.354,251,153.1,60.4,-2.341,251,1010.9],[133.7,28.2,-2.355,253,147.1,54.4,-2.346,254,1019.3],[127.8,22.2,-2.356,255,141.2,48.4,-2.35,256,1027.8],[121.7,16.1,-2.357,257,135.1,42.3,-2.353,258,1036.3],[115.6,10.1,-2.357,259,129,36.2,-2.355,260,1044.9],[109.5,3.9,-2.357,261,122.9,30,-2.356,261,1053.6],[103.3,-2.2,-2.356,262,116.7,23.9,-2.356,263,1062.3],[97.1,-8.4,-2.356,263,110.5,17.6,-2.356,264,1071.1],[90.9,-14.7,-2.356,264,104.2,11.4,-2.356,265,1079.9],[84.7,-20.9,-2.363,264,98,5.1,-2.356,267,1088.7],[78.4,-26.9,-2.387,260,91.7,-1.2,-2.356,267,1097.4],[72,-32.7,-2.44,257,85.4,-7.5,-2.356,267,1106],[65.4,-38,-2.525,255,79.2,-13.6,-2.361,257,1114.6],[58.3,-42.7,-2.63,254,73.2,-19.4,-2.381,246,1123],[50.9,-46.7,-2.746,254,67.3,-24.9,-2.428,241,1131.5],[43,-49.8,-2.863,256,61.1,-29.9,-2.508,237,1140],[34.7,-52.1,-2.979,258,54.7,-34.4,-2.613,235,1148.6],[26.2,-53.4,-3.088,260,47.8,-38.1,-2.732,234,1157.2],[17.5,-53.9,3.094,262,40.6,-41.1,-2.853,235,1165.9],[8.7,-53.4,3.001,263,33.1,-43.2,-2.972,236,1174.7],[0,-52.2,2.916,265,25.2,-44.4,-3.084,239,1183.5],[-8.6,-50.2,2.833,266,17.2,-44.8,3.095,242,1192.3],[-17.1,-47.5,2.75,267,9.1,-44.4,3,246,1201.2],[-25.4,-44.1,2.666,269,0.9,-43.2,2.912,249,1210.2],[-33.3,-39.9,2.586,270,-7.2,-41.3,2.826,251,1219.1],[-41,-35.2,2.529,272,-15.2,-38.6,2.739,254,1228.2],[-48.5,-30.1,2.515,272,-23,-35.2,2.651,256,1237.3],[-56.1,-25,2.555,272,-30.5,-31.1,2.572,258,1246.3],[-63.8,-20.3,2.638,273,-37.8,-26.5,2.523,260,1255.4],[-71.9,-16.2,2.741,273,-45,-21.6,2.521,261,1264.5],[-80.4,-12.9,2.845,273,-52.2,-16.8,2.566,262,1273.6],[-89.1,-10.4,2.948,274,-59.7,-12.3,2.642,262,1282.8],[-98.1,-8.7,3.04,274,-67.5,-8.3,2.732,264,1291.9],[-107.2,-7.8,3.109,275,-75.6,-5,2.823,265,1301.1],[-116.4,-7.4,-3.136,275,-84.1,-2.4,2.913,266,1310.2],[-125.6,-7.3,-3.125,276,-92.8,-0.5,2.998,268,1319.4],[-134.8,-7.3,-3.126,276,-101.7,0.8,3.072,269,1328.6],[-144,-7.3,-3.131,276,-110.6,1.4,3.123,270,1337.8],[-153.2,-7.4,-3.134,276,-119.7,1.6,-3.135,272,1347],[-162.4,-7.4,-3.137,276,-128.7,1.7,-3.128,272,1356.2],[-171.6,-7.4,-3.139,276,-137.8,1.7,-3.131,273,1365.4],[-180.8,-7.4,-3.14,277,-146.9,1.6,-3.134,274,1374.7],[-190.1,-7.4,-3.141,277,-156.1,1.6,-3.137,274,1383.9],[-199.3,-7.4,-3.141,277,-165.2,1.6,-3.139,274,1393.1],[-208.5,-7.4,-3.142,277,-174.3,1.6,-3.14,275,1402.3],[-217.7,-7.4,3.142,277,-183.5,1.6,-3.141,275,1411.6],[-227,-7.4,-3.142,277,-192.7,1.6,-3.141,275,1420.8],[-236.2,-7.4,-3.141,277,-201.8,1.6,-3.141,275,1430],[-245.4,-7.4,3.142,274,-211,1.6,-3.142,276,1439.2],[-254.3,-7.4,3.136,262,-220.2,1.6,-3.142,276,1448.1],[-262.8,-7.3,3.113,250,-229.4,1.6,-3.141,276,1456.6],[-271,-6.9,3.062,244,-238.5,1.6,-3.141,271,1464.8],[-279,-6,2.981,240,-247.3,1.6,3.141,258,1472.9],[-286.8,-4.5,2.877,237,-255.6,1.6,3.134,243,1480.8],[-294.3,-2.3,2.76,236,-263.5,1.7,3.109,232,1488.7],[-301.5,0.8,2.641,236,-271.2,2.2,3.055,228,1496.6],[-308.4,4.7,2.521,238,-278.6,3,2.968,225,1504.5],[-314.8,9.4,2.402,240,-285.9,4.5,2.854,224,1512.4],[-320.6,14.9,2.282,241,-293,6.8,2.726,224,1520.5],[-325.8,21.1,2.163,242,-299.8,10,2.595,225,1528.5],[-330.3,27.8,2.043,243,-306.1,14.1,2.464,226,1536.6],[-333.9,35.1,1.922,246,-311.9,18.9,2.333,227,1544.8],[-336.7,42.9,1.803,249,-317.1,24.4,2.203,228,1553],[-338.7,51,1.697,252,-321.5,30.6,2.072,229,1561.4],[-339.8,59.4,1.615,255,-325.1,37.4,1.941,231,1569.8],[-340.3,67.9,1.565,257,-327.9,44.6,1.811,234,1578.4],[-340.3,76.4,1.53,253,-329.8,52.3,1.697,238,1586.9],[-340,84.8,1.487,249,-330.8,60.3,1.613,242,1595.2],[-339.2,93,1.414,247,-331.3,68.4,1.563,243,1603.5],[-337.7,101,1.314,245,-331.3,76.3,1.53,235,1611.7],[-335.5,108.9,1.197,245,-331,84.1,1.488,232,1619.8],[-332.4,116.4,1.073,245,-330.3,91.8,1.415,231,1628],[-328.4,123.5,0.949,245,-328.9,99.3,1.309,230,1636.2],[-323.6,130.1,0.826,245,-326.7,106.7,1.183,230,1644.3],[-318,136.1,0.705,244,-323.7,113.7,1.049,230,1652.5],[-311.8,141.3,0.585,244,-319.8,120.3,0.914,230,1660.6],[-305,145.8,0.465,244,-315,126.3,0.781,229,1668.8],[-297.7,149.4,0.344,246,-309.6,131.6,0.65,229,1676.9],[-289.9,152.2,0.226,249,-303.5,136.2,0.52,229,1685.2],[-281.7,154.1,0.121,252,-296.8,140,0.388,231,1693.5],[-273.4,155.2,0.041,255,-289.6,142.9,0.259,233,1702],[-264.8,155.7,-0.005,258,-282,144.9,0.142,237,1710.6],[-256.2,155.8,-0.02,260,-274.1,146.1,0.053,241,1719.2],[-247.4,155.8,-0.019,262,-266,146.7,0,245,1727.9],[-238.7,155.8,-0.013,264,-257.8,146.8,-0.019,248,1736.7],[-229.8,155.8,-0.008,265,-249.5,146.8,-0.019,251,1745.5],[-221,155.7,-0.005,266,-241.1,146.8,-0.014,253,1754.4],[-212.1,155.7,-0.002,267,-232.6,146.8,-0.009,255,1763.3]]},"trees":[[208.9,121.5,3.5,"#962636"],[-138.9,-219.7,3.2,"#c8612a"],[-166,197.9,5.3,"#7a1f2c"],[31.1,13.9,5.0,"#6e1d2c"],[58.2,-9.7,4.5,"#a04524"],[-141.4,-86.5,3.5,"#a04524"],[-373.9,-97.9,3.2,"#5c5a32"],[-33.2,-146.9,3.3,"#bf8f1e"],[-183,-74.4,4.1,"#a04524"],[158.3,-221.6,3.7,"#962636"],[-75.5,-230.1,3.3,"#bf8f1e"],[188.8,145.7,4.3,"#a04524"],[133.4,-96.4,5.1,"#bf8f1e"],[149.9,162.2,5.1,"#c8612a"],[-125.9,-74,5.2,"#a04524"],[372.8,-81,3.8,"#a04524"],[-260.4,-70.8,3.2,"#7a1f2c"],[-259.2,-195.5,3.2,"#7a1f2c"],[256.7,-213.9,3.8,"#a04524"],[63.9,-205,4.8,"#c8612a"],[129,-218.6,4.2,"#a04524"],[-365.4,-118,4.7,"#bf8f1e"],[-278.1,198.1,4.8,"#7a1f2c"],[-362.4,-37,4.6,"#a04524"],[-306,208.3,3.3,"#5c5a32"],[111.7,154.2,5.4,"#bf8f1e"],[-315.7,-156.4,3.5,"#a04524"],[307.6,189.4,5.3,"#c8612a"],[123.2,202.6,4.4,"#6e1d2c"],[255.4,-68,4.7,"#6e1d2c"],[-292.2,-95.7,4.5,"#bf8f1e"],[-234.3,-220.9,4.2,"#a04524"],[-347.4,-221.6,3.8,"#bf8f1e"],[-230.7,207.3,3.8,"#bf8f1e"],[349.7,61.7,4.3,"#7a1f2c"],[-304.4,-188.4,4.4,"#a04524"],[-63.3,-212.5,3.6,"#c8612a"],[-209.6,199.4,5.3,"#a04524"],[230.3,-61.9,3.2,"#bf8f1e"],[379.9,-221.8,4.5,"#5c5a32"],[-230.3,-194.8,3.7,"#c8612a"],[382.6,172.7,4.2,"#962636"],[-337.9,-163.7,4.8,"#7a1f2c"],[-378.3,-167.2,3.9,"#c8612a"],[-142.3,-73.6,3.2,"#bf8f1e"],[343.2,35.9,4.5,"#a04524"],[75.5,-167.2,5.4,"#bf8f1e"],[-259.8,-133.1,5.0,"#962636"],[217,140.3,5.4,"#bf8f1e"],[296.9,-106.1,4.6,"#5c5a32"],[-390.3,173.1,3.4,"#6e1d2c"],[384.3,-186.2,3.7,"#c8612a"],[-312.6,-213.4,5.0,"#a04524"],[131.1,137.8,4.8,"#bf8f1e"],[48.3,-20,4.3,"#bf8f1e"],[236.3,-212,4.4,"#6e1d2c"],[359.4,7.2,5.3,"#c8612a"],[316.8,79,3.3,"#962636"],[-131.7,-35.9,3.7,"#a04524"],[-359.1,22.5,5.0,"#bf8f1e"],[301.3,23.5,4.6,"#6e1d2c"],[391.6,-133.1,3.7,"#a04524"],[165.6,124.4,5.4,"#bf8f1e"],[155.4,134.9,3.5,"#a04524"],[-14.3,-156.2,3.7,"#bf8f1e"],[4.6,-223.4,4.8,"#c8612a"],[329.8,-197.4,3.6,"#7a1f2c"],[-26.2,-155.6,4.2,"#6e1d2c"],[-382.1,-115.3,3.6,"#bf8f1e"],[379.8,199.8,3.5,"#7a1f2c"],[277.9,-84.4,4.2,"#5c5a32"],[153.2,-94.3,5.4,"#962636"],[368.4,95.2,3.6,"#7a1f2c"],[378.1,-49.7,4.5,"#bf8f1e"],[373.3,-101.7,5.3,"#7a1f2c"],[-10.9,43.9,4.8,"#962636"],[393,-147.4,4.1,"#962636"],[44.9,4.7,4.0,"#c8612a"],[-367.3,192.5,4.7,"#5c5a32"],[-46.6,-218.9,4.3,"#c8612a"],[-201.1,207.9,5.0,"#6e1d2c"],[17.5,51.8,5.1,"#5c5a32"],[383.2,24.8,3.3,"#c8612a"],[241.9,142.2,3.3,"#a04524"],[-61.3,-194.9,3.8,"#bf8f1e"],[-371.4,-70.6,5.3,"#962636"],[57.5,-161.1,4.2,"#bf8f1e"],[83.1,-191.4,4.7,"#7a1f2c"],[-6.7,-193.2,3.7,"#962636"],[-335.1,-175.7,3.3,"#6e1d2c"],[-113.6,-214.3,3.9,"#7a1f2c"],[-25,-192,4.6,"#962636"],[-2.5,-122.6,5.0,"#bf8f1e"],[-21.1,203.9,4.8,"#a04524"],[195.4,122.1,4.4,"#a04524"],[-40.7,32.3,4.7,"#bf8f1e"],[-340.7,190.8,3.7,"#7a1f2c"],[340,68.2,5.1,"#c8612a"],[391.4,126.1,3.2,"#5c5a32"],[-277.7,-131.4,4.5,"#962636"],[-264.8,175.2,5.1,"#c8612a"],[27.2,27.6,5.4,"#7a1f2c"],[389.1,59.2,4.6,"#7a1f2c"],[375.6,-138.1,5.0,"#a04524"],[316.5,26.4,4.5,"#6e1d2c"],[105,187.1,5.2,"#a04524"],[335.8,24.8,4.0,"#5c5a32"],[-230.7,-113.9,3.7,"#bf8f1e"],[-300.1,-164.2,3.7,"#bf8f1e"],[-322.8,193.8,4.8,"#5c5a32"],[-353.1,188.2,3.2,"#5c5a32"],[-106.1,-26.3,3.7,"#962636"],[-237.1,-174.6,4.7,"#962636"],[-50,-200,4.7,"#6e1d2c"],[91.5,200.3,4.3,"#962636"],[-106.6,-45.8,5.3,"#bf8f1e"],[298.5,49.3,3.1,"#7a1f2c"],[371.9,-66.3,4.4,"#bf8f1e"],[-21.2,40,3.4,"#5c5a32"],[37.9,42.3,5.3,"#7a1f2c"],[-20.8,-220.1,4.8,"#a04524"],[244.3,185,5.4,"#5c5a32"],[-392.1,33.9,3.4,"#a04524"],[261.7,-156.5,3.9,"#962636"],[225.4,149.2,4.7,"#7a1f2c"],[-382.5,-79.6,5.3,"#6e1d2c"],[352.8,-102.4,3.1,"#6e1d2c"],[360,183.6,5.0,"#a04524"],[361.6,-175.5,4.5,"#a04524"],[-294.3,-199,4.3,"#6e1d2c"],[3.6,-175.8,4.1,"#6e1d2c"],[284.5,204.5,4.7,"#962636"],[-338.6,203.4,5.4,"#6e1d2c"],[-369.4,-148.6,5.1,"#bf8f1e"],[375.9,149.7,5.4,"#6e1d2c"],[-3.3,-136.1,5.4,"#5c5a32"],[321.2,-178.9,3.7,"#7a1f2c"],[115.2,-217.5,4.3,"#962636"],[167.8,197.1,5.0,"#6e1d2c"],[-74.7,205.4,4.8,"#7a1f2c"]]};
+(() => {
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = () => matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+const PAL = DATA.palette.map(h => '#' + h.toString(16).padStart(6, '0'));
+const hexRgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+// ---------------------------------------------------------------- pixel sunset (same palette, same Bayer matrix as the game)
+function paintSky(cv, opt) {
+  const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const H = opt.h, W = Math.max(120, Math.round(H * r.width / r.height));
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const ramp = ['#140e1c', '#1a1220', '#261a2e', '#34243e', '#45324f', '#6e3866', '#a04870', '#d8687a', '#e8852f', '#f5a548', '#ffdc96'].map(hexRgb);
+  const hz = Math.round(H * opt.horizon), sx = W * opt.sunX, sr = H * opt.sun;
+  const hill = x => hz - (H * 0.035) * (1.2 + Math.sin(x * 0.031 + 1.7) * 0.6 + Math.sin(x * 0.083 + 0.4) * 0.35) - (Math.sin(x * 0.61) > 0.86 ? 2 : 0);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = (y * W + x) * 4, thr = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+    let c;
+    if (y < hz) {
+      const t = y / hz, dx = (x - sx) / W, glow = Math.exp(-dx * dx * 14) * 1.6 * t * t;
+      const v = Math.min(ramp.length - 1.001, Math.pow(t, 1.45) * 7.6 + glow);
+      const i0 = Math.floor(v); c = ramp[(v - i0) > thr ? i0 + 1 : i0];
+      const ds = Math.hypot(x - sx, (y - hz) * 1.0);
+      if (ds < sr) c = ds < sr - 3 ? ramp[10] : ramp[9];
+      else if (ds < sr + 2.5 && thr < 0.5) c = ramp[9];
+      // streaky clouds
+      const cl = Math.sin(y * 0.9 + Math.sin(x * 0.045) * 2.2) * Math.sin(x * 0.021 + y * 0.13);
+      if (t > 0.35 && t < 0.86 && cl > 0.82 && thr < 0.75) c = ramp[Math.min(10, i0 + 2)];
+      if (y > hill(x)) c = ramp[2];
+    } else {
+      const t = (y - hz) / (H - hz);
+      c = ramp[t < 0.12 ? 2 : t < 0.3 ? (thr < 0.5 ? 2 : 1) : (thr < 0.25 ? 1 : 0)];
+    }
+    d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+const skies = [[$('sky'), { h: 220, horizon: 0.5, sunX: 0.5, sun: 0.19 }], [$('sky2'), { h: 150, horizon: 0.78, sunX: 0.72, sun: 0.16 }]];
+const repaint = () => skies.forEach(([cv, o]) => paintSky(cv, o));
+repaint(); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(repaint, 120); });
+
+// ---------------------------------------------------------------- pixel icons
+const ICONS = {
+  trigger: ['....KKKKK...', '...KSSSSSK..', '...KSRRSSK..', '...KSSSSSK..', '..KKKKDDDK..', '.KVK..KDDK..', '.KVVK.KDDK..', '..KVK.KDDK..', '...KK.KDDK..', '......KDDK..', '......KKKK..', '.......LL...'],
+  gauge: ['...KKKKKK...', '..KCCCCCCK..', '.KCCAAAACCK.', 'KCCA....ACCK', 'KCA..KK..ACK', 'KCA.KRRK.ACK', 'KCC..KRR.CCK', 'KCCC...RRCCK', '.KCCCCCCCCK.', '..KKKKKKKK..', '............', '...LLLLLL...'],
+  slide: ['..........MM', '.......MM.M.', '..KKKKK.MM..', '.KRRRRRK....', 'KCCCCCCCK...', 'KRRRRRRRRK..', '.KKRRRRRRK..', '..KBBKKBBK..', '...KK..KK...', '.SS.SSSS.SS.', '............', '............'],
+  clock: ['....KKKK....', '..KKCCCCKK..', '.KCCCCCCCCK.', '.KCCCKCCCCK.', 'KCCCCKCCCCCK', 'KCCCCKKKKCCK', 'KCCCCCCCCCCK', '.KCCCCCCCCK.', '.KCCCCCCCCK.', '..KKCCCCKK..', '....KKKK....', '..RRRRRRRR..'],
+};
+const ICOL = { K: '#0e0a14', S: '#3c3944', R: '#dc4a30', D: '#2a2830', V: '#f0704a', L: '#a38ba6', C: '#f4ebe1', A: '#f5a548', M: '#a38ba6', B: '#1a1220' };
+document.querySelectorAll('svg[data-icon]').forEach(s => {
+  const rows = ICONS[s.dataset.icon]; let out = '';
+  rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch !== '.') out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ICOL[ch]}"/>`; } });
+  s.setAttribute('shape-rendering', 'crispEdges'); s.innerHTML = out;
+});
+
+// ---------------------------------------------------------------- the playable screen
+const glass = $('glass'), demo = $('demo'), overlay = $('overlay');
+let loaded = false, ready = false, pending = null, visible = true;
+const post = m => { if (demo.contentWindow) demo.contentWindow.postMessage(m, '*'); };
+function load() { if (loaded) return; loaded = true; demo.src = 'play/?embed'; $('screenState').textContent = 'LOADING THE RACEWAY…'; }
+addEventListener('message', e => {
+  if (e.source !== demo.contentWindow || !e.data || e.data.dusk !== 'ready') return;
+  ready = true; glass.classList.add('ready'); $('screenState').textContent = 'LIVE DEMO · REAL-TIME WEBGL2';
+  if (!visible) post({ dusk: 'pause' });
+  if (pending) { const f = pending; pending = null; f(); }
+});
+function whenReady(f) { if (ready) f(); else { pending = f; load(); } }
+if (small()) overlay.querySelector('p').textContent = 'Opens the full-window game, with big touch pads for throttle and brake.';
+function activate() {
+  if (small()) { location.href = 'play/'; return; }
+  if (!ready) $('playHere').textContent = 'Loading the raceway…';
+  const r = glass.getBoundingClientRect();
+  if (r.top < 64 || r.bottom > innerHeight) $('play').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  whenReady(() => {
+    glass.classList.add('active'); demo.tabIndex = 0; $('screenState').textContent = 'YOUR RACE · CLICK OUTSIDE TO LEAVE';
+    post({ dusk: 'resume' }); post({ dusk: 'activate' }); demo.focus(); try { demo.contentWindow.focus(); } catch (_) { /* cross-origin guard */ }
+  });
+}
+overlay.addEventListener('click', activate);
+document.querySelectorAll('[data-play]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  if (small()) { location.href = 'play/'; return; } // phones get the full-window game
+ $('play').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); setTimeout(activate, reduce ? 0 : 450);
+}));
+$('fsBtn').addEventListener('click', () => {
+  if (small()) { location.href = 'play/'; return; }
+  const go = () => { (glass.requestFullscreen || glass.webkitRequestFullscreen || (() => {})).call(glass); activate(); };
+  go();
+});
+// start the live demo once the page has settled, unless the visitor prefers less motion or saves data
+const saveData = navigator.connection && navigator.connection.saveData;
+if (!reduce && !saveData && !small()) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(load, { timeout: 1200 }));
+// park the game while the screen is scrolled out of view
+new IntersectionObserver(es => es.forEach(en => {
+  visible = en.intersectionRatio > 0.12;
+  if (ready) post({ dusk: visible ? 'resume' : 'pause' });
+}), { threshold: [0, 0.12, 0.3] }).observe(glass);
+
+// ---------------------------------------------------------------- circuit map with the recorded lap
+const T = DATA.track, NS = 'http://www.w3.org/2000/svg';
+const svg = $('map'), B = T.board, pad = 14;
+svg.setAttribute('viewBox', `${B.x0 - pad} ${B.z0 - pad} ${B.x1 - B.x0 + pad * 2} ${B.z1 - B.z0 + pad * 2}`);
+const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+const C = T.centre, N = C.length;
+const tangent = i => { const a = C[(i - 1 + N) % N], b = C[(i + 1) % N], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
+const offsetPts = (o, i0 = 0, i1 = N) => { const pts = []; for (let k = i0; k <= i1; k++) { const i = ((k % N) + N) % N, t = tangent(i); pts.push([C[i][0] - t[1] * o, C[i][1] + t[0] * o]); } return pts; };
+const pathD = (pts, close) => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (close ? 'Z' : '');
+el('rect', { x: B.x0, y: B.z0, width: B.x1 - B.x0, height: B.z1 - B.z0, fill: '#434126', stroke: '#5e3421', 'stroke-width': 6 });
+// scattered groves and the lake for flavour
+for (const t of DATA.trees) el('circle', { cx: t[0], cy: t[1], r: t[2], fill: t[3] });
+el('ellipse', { cx: T.lake.x, cy: T.lake.z, rx: T.lake.R * 1.05, ry: T.lake.R * 0.92, fill: '#18575e', stroke: '#d4bf98', 'stroke-width': 3 });
+const trackLayer = (i0, i1, close) => {
+  const g = el('g', {});
+  const centre = pathD(offsetPts(0, i0, i1), close);
+  el('path', { d: centre, fill: 'none', stroke: '#0e0a14', 'stroke-width': 26, 'stroke-linejoin': 'round', 'stroke-linecap': close ? 'round' : 'butt' }, g);
+  el('path', { d: centre, fill: 'none', stroke: '#3c3944', 'stroke-width': 19, 'stroke-linejoin': 'round', 'stroke-linecap': close ? 'round' : 'butt' }, g);
+  for (const o of [4.5, -4.5]) {
+    const d = pathD(offsetPts(o, i0, i1), close);
+    el('path', { d, fill: 'none', stroke: '#c8c6cc', 'stroke-width': 2.4, 'stroke-linecap': 'butt' }, g);
+    el('path', { d, fill: 'none', stroke: '#0e0a14', 'stroke-width': 0.9, 'stroke-linecap': 'butt' }, g);
+  }
+  return g;
+};
+trackLayer(0, N, true);
+// kerbs on the inside of each bend
+for (const c of T.corners) {
+  const i0 = Math.round(((c.d0 + T.sF) % T.len) / (T.DS * T.step)), i1 = Math.round(((c.d1 + T.sF) % T.len) / (T.DS * T.step));
+  const span = i1 >= i0 ? i1 : i1 + N, inner = c.dir > 0 ? -11.5 : 11.5;
+  const d = pathD(offsetPts(inner, i0, span), false);
+  el('path', { d, fill: 'none', stroke: '#f4ebe1', 'stroke-width': 3 });
+  el('path', { d, fill: 'none', stroke: '#c23232', 'stroke-width': 3, 'stroke-dasharray': '3 3' });
+}
+// the bridge, drawn over the lower track with a drop shadow
+const ub = Math.round(T.upS / (T.DS * T.step)), span = 34;
+const shadow = el('path', { d: pathD(offsetPts(0, ub - span, ub + span).map(p => [p[0] + 9, p[1] + 7]), false), fill: 'none', stroke: 'rgba(14,10,20,.55)', 'stroke-width': 26 });
+trackLayer(ub - span, ub + span, false);
+// chequered start line
+{ const i = Math.round(T.sF / (T.DS * T.step)), t = tangent(i), p = C[i];
+  for (let k = -4; k < 4; k++) for (let j = 0; j < 2; j++) el('rect', { x: p[0] + (j - 1) * 2.2, y: p[1] + k * 2.2, width: 2.2, height: 2.2, fill: (k + j) & 1 ? '#0e0a14' : '#f4ebe1', transform: `rotate(${Math.atan2(t[1], t[0]) * 180 / Math.PI} ${p[0]} ${p[1]})` }); }
+// corner boards
+const badges = {};
+for (const c of T.corners) {
+  const x = c.x + c.ox * 32, z = c.z + c.oz * 32, g = el('g', { class: 'badge' });
+  el('rect', { x: x - 11, y: z - 11, width: 22, height: 22, fill: '#f4ebe1', stroke: '#f5a548', 'stroke-width': 3 }, g);
+  const tx = el('text', { x, y: z + 6, 'text-anchor': 'middle', 'font-family': 'Silkscreen, monospace', 'font-size': 17, fill: '#0e0a14' }, g); tx.textContent = c.n;
+  badges[c.n] = g;
+}
+{ const i = Math.round(T.sF / (T.DS * T.step)), p = C[i]; const g = el('g', {}); el('rect', { x: p[0] - 24, y: p[1] + 16, width: 48, height: 20, fill: '#261a2e', stroke: '#a38ba6', 'stroke-width': 2 }, g); const t = el('text', { x: p[0], y: p[1] + 31, 'text-anchor': 'middle', 'font-family': 'Silkscreen, monospace', 'font-size': 13, fill: '#f5a548' }, g); t.textContent = 'S/F'; badges.sf = g; }
+{ const p = C[ub]; const g = el('g', {}); el('rect', { x: p[0] + 16, y: p[1] - 40, width: 66, height: 20, fill: '#261a2e', stroke: '#a38ba6', 'stroke-width': 2 }, g); const t = el('text', { x: p[0] + 49, y: p[1] - 25, 'text-anchor': 'middle', 'font-family': 'Silkscreen, monospace', 'font-size': 13, fill: '#f5a548' }, g); t.textContent = 'BRIDGE'; badges.bridge = g; }
+// cars
+const mkCar = (body, stripe) => { const g = el('g', {}); el('rect', { x: -13, y: -6, width: 26, height: 12, fill: body, stroke: '#0e0a14', 'stroke-width': 2 }, g); el('rect', { x: -13, y: -1.6, width: 26, height: 3.2, fill: stripe }, g); el('rect', { x: 2, y: -4.6, width: 4.5, height: 9.2, fill: '#1a1220' }, g); el('rect', { x: -13, y: -6, width: 3.5, height: 12, fill: stripe }, g); return g; };
+const cars = [mkCar('#dc4a30', '#f4ebe1'), mkCar('#1f757a', '#e8bc36')];
+const F = DATA.ghost.frames, fps = DATA.ghost.fps, lapT = DATA.ghost.lapTime;
+$('lapLbl').textContent = lapT.toFixed(2) + ' s';
+const lerpA = (a, b, t) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; };
+function placeCars(t) {
+  const f = (t * fps) % F.length, i0 = Math.floor(f), i1 = (i0 + 1) % F.length, u = f - i0, a = F[i0], b = F[i1];
+  for (let k = 0; k < 2; k++) {
+    const o = k * 4, x = a[o] + (b[o] - a[o]) * u, z = a[o + 1] + (b[o + 1] - a[o + 1]) * u, ang = lerpA(a[o + 2], b[o + 2], u);
+    cars[k].setAttribute('transform', `translate(${x.toFixed(1)} ${z.toFixed(1)}) rotate(${(ang * 180 / Math.PI).toFixed(1)})`);
+  }
+  return a;
+}
+// speed trace, plotted like the in-game instruments
+const sc = $('speed'), sg = sc.getContext('2d'), SW = sc.width, SH = sc.height;
+const vmax = Math.max(...F.map(f => f[3])), vmin = Math.min(...F.map(f => f[3])), Ltot = F[F.length - 1][8] || 1;
+function drawSpeed(prog) {
+  sg.fillStyle = '#0e0a14'; sg.fillRect(0, 0, SW, SH);
+  for (const c of T.corners) { const x0 = Math.round(c.d0 / T.len * SW), x1 = Math.round(c.d1 / T.len * SW); sg.fillStyle = '#261a2e'; sg.fillRect(x0, 0, Math.max(1, x1 - x0), SH); }
+  const col = new Float32Array(SW);
+  for (const f of F) { const x = Math.min(SW - 1, Math.floor(f[8] / Ltot * SW)); col[x] = Math.max(col[x], f[3]); }
+  for (let x = 1; x < SW; x++) if (!col[x]) col[x] = col[x - 1];
+  for (let x = 0; x < SW; x++) {
+    const h = Math.round((col[x] - vmin * 0.8) / (vmax - vmin * 0.8) * (SH - 6)) + 2;
+    const hot = col[x] > vmax * 0.93, slow = col[x] < vmin * 1.12;
+    sg.fillStyle = hot ? '#f5a548' : slow ? '#dc4a30' : '#58b8ac'; sg.fillRect(x, SH - h, 1, h);
+    sg.fillStyle = '#f4ebe1'; sg.fillRect(x, SH - h, 1, 1);
+  }
+  const cx = Math.floor(prog / Ltot * SW); sg.fillStyle = '#f4ebe1'; sg.fillRect(cx, 0, 1, SH); sg.fillRect(cx - 1, 0, 3, 2);
+}
+let mapVisible = false, t0 = performance.now();
+new IntersectionObserver(es => es.forEach(en => { mapVisible = en.isIntersecting; }), { threshold: 0.05 }).observe(svg);
+function show(t) { const a = placeCars(t); drawSpeed(a[8]); $('spdLbl').textContent = Math.round(a[3] * 1.152); }
+function frame(now) { requestAnimationFrame(frame); if (mapVisible) show((now - t0) / 1000); }
+show(3.0);
+if (!reduce) requestAnimationFrame(frame);
+// hovering a corner lights its board
+document.querySelectorAll('#corners li').forEach(li => {
+  const b = badges[li.dataset.c]; if (!b) return;
+  const rect = b.querySelector('rect'), base = rect.getAttribute('stroke'), fill = rect.getAttribute('fill');
+  const on = v => { li.classList.toggle('on', v); rect.setAttribute('stroke', v ? '#dc4a30' : base); rect.setAttribute('fill', v ? '#ffdc96' : fill); };
+  li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false));
+});
+
+// ---------------------------------------------------------------- camera tabs
+const VIEWS = {
+  over: { img: 'assets/shots/overhead.webp', title: 'Overhead', text: 'The whole table and the whole race from above the raceway. Best for learning the circuit and keeping an eye on the rival.', note: 'Sunlight lands in window-shaped bands across the flock; every tree throws a long sunset shadow.', alt: 'Overhead view of the whole figure-eight raceway with long sunset shadows across the table.' },
+  chase: { img: 'assets/shots/chase.webp', title: 'Chase', text: 'Low behind your car, so the bends rush at you. The camera lags a touch when you punch the throttle and tucks in when you brake.', note: 'It follows the track, ducks under the bridge deck and never cuts through the scenery.', alt: 'Chase view of both cars through the esses with the sunset in the windows.' },
+  bonnet: { img: 'assets/shots/bonnet.webp', title: 'Bonnet', text: 'Right on the vermilion bonnet with a hand-plotted dashboard: speed, motor RPM, lap, lap time, best lap and a grip lamp.', note: 'If you deslot, the camera steps out to the trackside so you can watch the marshal put you back.', alt: 'Bonnet camera heading into the sunset with the dashboard along the bottom.' },
+};
+const tabs = document.querySelectorAll('[role=tab]');
+function showView(k, focus) {
+  const v = VIEWS[k];
+  tabs.forEach(b => { const on = b.dataset.view === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) { $('panel-view').setAttribute('aria-labelledby', b.id); if (focus) b.focus(); } });
+  $('viewImg').src = v.img; $('viewImg').alt = v.alt; $('viewTitle').textContent = v.title; $('viewText').textContent = v.text; $('viewNote').textContent = v.note;
+}
+tabs.forEach((b, i) => {
+  b.addEventListener('click', () => showView(b.dataset.view));
+  b.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; showView(n.dataset.view, true); e.preventDefault(); } });
+});
+showView('chase');
+
+// ---------------------------------------------------------------- annotated instruments
+const annot = $('annot');
+document.querySelectorAll('#legend li').forEach((li, i) => {
+  const pin = document.createElement('span'); pin.className = 'pin'; pin.textContent = i + 1; pin.setAttribute('aria-hidden', 'true');
+  pin.style.left = li.dataset.x + '%'; pin.style.top = li.dataset.y + '%'; annot.appendChild(pin);
+  const on = v => { pin.classList.toggle('on', v); li.classList.toggle('on', v); };
+  for (const n of [pin, li]) { n.addEventListener('mouseenter', () => on(true)); n.addEventListener('mouseleave', () => on(false)); }
+});
+
+// ---------------------------------------------------------------- gallery lightbox
+const lb = $('lightbox'), lbImg = $('lbImg'); let lastFocus = null;
+const closeLb = () => { lb.hidden = true; if (lastFocus) lastFocus.focus(); };
+document.querySelectorAll('#gallery button').forEach(b => b.addEventListener('click', () => {
+  lastFocus = b; const img = b.querySelector('img');
+  lbImg.src = b.dataset.full; lbImg.alt = img.alt; $('lbCap').textContent = b.parentElement.querySelector('figcaption').textContent;
+  lb.hidden = false; $('lbClose').focus();
+}));
+$('lbClose').addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+
+// ---------------------------------------------------------------- palette and dither matrix
+const sw = $('swatches'); PAL.forEach(c => { const i = document.createElement('i'); i.style.background = c; i.title = c; sw.appendChild(i); });
+const RAMP = [1, 2, 3, 4, 5, 6, 39, 38, 37, 29, 28, 27, 26, 23, 24, 25];
+const bm = $('bayer'); BAYER.forEach(v => { const i = document.createElement('i'); i.style.background = PAL[RAMP[v]]; i.style.color = v < 9 ? '#f4ebe1' : '#0e0a14'; i.textContent = v; bm.appendChild(i); });
+})();
+</script>
+</body>
+</html>
