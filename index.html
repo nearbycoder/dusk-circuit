@@ -219,11 +219,11 @@ code{font-family:'JetBrains Mono',monospace;font-size:.92em;color:var(--aqua2);b
 .keys{width:100%;border-collapse:collapse;font-size:14px}
 .keys th{text-align:left;font:12px/1 'Silkscreen',monospace;letter-spacing:.14em;color:var(--amber);font-weight:400;padding:0 12px 12px 0;border-bottom:2px solid var(--violet)}
 .keys td{padding:12px 12px 12px 0;border-bottom:2px dashed var(--plum);vertical-align:middle;color:var(--parch)}
-.keys td:first-child{color:var(--cream);font-family:'Silkscreen',monospace;letter-spacing:.06em;font-size:13px;width:22%}
+.keys td:first-child{color:var(--cream);font-family:'Silkscreen',monospace;letter-spacing:.06em;font-size:13px;width:20%}
 kbd{display:inline-block;font:12px/1 'Silkscreen',monospace;letter-spacing:.06em;color:var(--ink);background:var(--cream);border:2px solid var(--ink);box-shadow:inset -2px -3px 0 var(--sand),2px 2px 0 var(--ink);padding:6px 8px 5px;margin:2px 4px 2px 0}
 .keys .or{color:var(--violet2);margin:0 4px}
-@media (max-width:700px){.keys th:nth-child(3),.keys td:nth-child(3){display:none}}
-@media (max-width:700px) and (pointer:coarse){.keys th:nth-child(2),.keys td:nth-child(2){display:none}.keys th:nth-child(3),.keys td:nth-child(3){display:table-cell}}
+@media (max-width:700px){.keys th:nth-child(4),.keys td:nth-child(4){display:none}}
+@media (max-width:700px) and (pointer:coarse){.keys th:nth-child(2),.keys td:nth-child(2),.keys th:nth-child(3),.keys td:nth-child(3){display:none}.keys th:nth-child(4),.keys td:nth-child(4){display:table-cell}}
 details{border:2px solid var(--plum);background:var(--night);padding:14px 18px;margin-top:10px}
 details summary{cursor:pointer;font:13px/1.4 'Silkscreen',monospace;letter-spacing:.08em;color:var(--cream);list-style:none}
 details summary::before{content:'+ ';color:var(--amber)}
@@ -274,7 +274,7 @@ footer a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration
         <a class="btn ghost big" href="#how">How it plays</a>
       </div>
       <div class="badges" aria-label="At a glance">
-        <span>Free</span><span>Runs in your browser</span><span>Mouse · keys · touch</span><span>One 210 KB file</span>
+        <span>Free</span><span>Runs in your browser</span><span>Mouse · keys · gamepad · touch</span><span>One 220 KB file</span>
       </div>
     </div>
 
@@ -285,7 +285,7 @@ footer a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration
         <iframe id="demo" title="Dusk Circuit, playable game" allow="fullscreen; autoplay" tabindex="-1"></iframe>
         <div class="overlay" id="overlay">
           <button class="btn primary big" id="playHere" type="button">▶ Play here</button>
-          <p>Then hold <b>left mouse</b> or <b>W</b> to race · <b>Space</b> changes camera · <b>Esc</b> pauses</p>
+          <p>Then hold <b>left mouse</b>, <b>W</b> or <b>RT</b> to race · <b>Space</b> or <b>Y</b> changes camera · <b>Esc</b> pauses</p>
         </div>
       </div>
       <div class="screen-actions">
@@ -306,12 +306,12 @@ footer a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration
         <p class="lead">Like the real thing, you only control the power. Racing is about judging how much speed a bend can take, and the second you can get back on the throttle.</p>
       </div>
       <div class="steps">
-        <article class="card step"><svg class="ico" data-icon="trigger" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Hold to go</h3><p>Left mouse, W or the throttle pad. Power ramps in over a quarter of a second, so short taps feather it through a corner.</p></article>
-        <article class="card step"><svg class="ico" data-icon="gauge" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Read the grip</h3><p>The grip a bend demands rises with speed squared and with how tight it is. Near the limit the tyres squeal, the body rolls, the grip lamp glows and the controller buzzes.</p></article>
+        <article class="card step"><svg class="ico" data-icon="trigger" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Hold to go</h3><p>Left mouse, W, the throttle pad or a controller's right trigger. Power ramps in over a quarter of a second, so short taps feather it through a corner. The trigger is fully analog.</p></article>
+        <article class="card step"><svg class="ico" data-icon="gauge" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Read the grip</h3><p>The grip a bend demands rises with speed squared and with how tight it is. Near the limit the tyres squeal, the body rolls and the grip lamp glows. A controller with rumble starts to buzz.</p></article>
         <article class="card step"><svg class="ico" data-icon="slide" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Lift or slide</h3><p>Overdo it for a moment and the tail steps out and scrubs off speed. Stay over the limit and the guide pin pops out of the slot.</p></article>
         <article class="card step"><svg class="ico" data-icon="clock" viewBox="0 0 12 12" aria-hidden="true"></svg><h3>Meet the marshal</h3><p>A deslot costs about two seconds while the car is lifted back into its lane. You never gain lap distance while you're off the track.</p></article>
       </div>
-      <div class="callout"><b>Brake</b><span>Right mouse, S or the brake pad. Brake beats throttle when you hold both. The motor brake is fierce: lights glow, the nose dips and the motor note drops.</span></div>
+      <div class="callout"><b>Brake</b><span>Right mouse, S, the brake pad or the left trigger. Brake beats throttle when you hold both. The motor brake is fierce: lights glow, the nose dips and the motor note drops.</span></div>
     </div>
   </section>
 
@@ -429,10 +429,10 @@ footer a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration
       <div class="head">
         <span class="kicker">Under the hood</span>
         <h2 id="tech-title">One file. No libraries. No images.</h2>
-        <p class="lead">The whole game is a single HTML file: raw WebGL2 for the world, Canvas 2D for the instruments, Web Audio for the sound. Everything you see is drawn by code.</p>
+        <p class="lead">The whole game is a single HTML file: raw WebGL2 for the world, Canvas 2D for the instruments, Web Audio for the sound and the Gamepad API for controllers and rumble. Everything you see is drawn by code.</p>
       </div>
       <div class="tiles">
-        <div class="tile"><b>1</b><span>HTML file, about 210 KB. No build step.</span></div>
+        <div class="tile"><b>1</b><span>HTML file, about 220 KB. No build step.</span></div>
         <div class="tile"><b>0</b><span>Libraries and image assets.</span></div>
         <div class="tile"><b>67</b><span>Palette colours. Every final pixel uses one.</span></div>
         <div class="tile"><b>240 Hz</b><span>Fixed-step physics. Same lap times at any frame rate.</span></div>
@@ -454,19 +454,20 @@ footer a{font:11px/1 'Silkscreen',monospace;letter-spacing:.12em;text-decoration
         <span class="kicker">Controls</span>
         <h2 id="controls-title" style="font-size:clamp(30px,4.4vw,48px);text-shadow:3px 3px 0 var(--ink);margin-bottom:28px">Hold, lift, brake</h2>
         <table class="keys">
-          <thead><tr><th scope="col">Action</th><th scope="col">Mouse &amp; keys</th><th scope="col">Touch</th></tr></thead>
+          <thead><tr><th scope="col">Action</th><th scope="col">Mouse &amp; keys</th><th scope="col">Controller</th><th scope="col">Touch</th></tr></thead>
           <tbody>
-            <tr><td>Throttle</td><td><kbd>Left mouse</kbd><span class="or">or</span><kbd>W</kbd><kbd>↑</kbd></td><td>Throttle pad</td></tr>
-            <tr><td>Brake</td><td><kbd>Right mouse</kbd><span class="or">or</span><kbd>S</kbd><kbd>↓</kbd></td><td>Brake pad</td></tr>
-            <tr><td>Camera</td><td><kbd>Space</kbd></td><td>CAM</td></tr>
-            <tr><td>Restart</td><td><kbd>R</kbd></td><td>R</td></tr>
-            <tr><td>Pause</td><td><kbd>Esc</kbd></td><td>II</td></tr>
-            <tr><td>Sound</td><td><kbd>M</kbd></td><td>Sound button</td></tr>
+            <tr><td>Throttle</td><td><kbd>Left mouse</kbd><span class="or">or</span><kbd>W</kbd><kbd>↑</kbd></td><td><kbd>RT</kbd><span class="or">analog</span></td><td>Throttle pad</td></tr>
+            <tr><td>Brake</td><td><kbd>Right mouse</kbd><span class="or">or</span><kbd>S</kbd><kbd>↓</kbd></td><td><kbd>LT</kbd><span class="or">analog</span></td><td>Brake pad</td></tr>
+            <tr><td>Camera</td><td><kbd>Space</kbd></td><td><kbd>Y</kbd></td><td>CAM</td></tr>
+            <tr><td>Restart</td><td><kbd>R</kbd></td><td><kbd>View</kbd></td><td>R</td></tr>
+            <tr><td>Pause</td><td><kbd>Esc</kbd></td><td><kbd>Menu</kbd></td><td>II</td></tr>
+            <tr><td>Sound</td><td><kbd>M</kbd></td><td><kbd>X</kbd></td><td>Sound button</td></tr>
           </tbody>
         </table>
       </div>
       <div>
         <span class="kicker">Questions</span>
+        <details><summary>Can I use a game controller?</summary><p>Yes. Connect any standard gamepad and press a button. RT (R2) is an analog throttle and LT (L2) an analog brake; Y changes camera, Menu pauses, View restarts and X toggles sound. Controllers with rumble buzz as you near the grip limit and jolt when you deslot.</p></details>
         <details><summary>Does it work on a phone?</summary><p>Yes. Big throttle and brake pads appear on touch screens, and you can hold both at once. Landscape is best.</p></details>
         <details><summary>Why is there no sound?</summary><p>Sound starts off and only begins after you press M or the sound button. It also pauses whenever the game or the tab does.</p></details>
         <details><summary>What counts as a clean lap?</summary><p>A lap with no deslot. Your best one is kept in your browser's local storage. If storage is blocked, the game still works and just forgets it later.</p></details>

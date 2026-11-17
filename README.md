@@ -11,18 +11,20 @@
 
 You hold the power; the slot does the steering. Carry speed through the bends, lift before the tail steps out, and beat the teal rival over five laps.
 
-The game is a single self-contained file, [`play/index.html`](play/index.html): raw WebGL2 for the world, Canvas 2D for the instruments and Web Audio for the sound. There are no libraries, no build step and no image assets. Google Fonts is its only network request.
+The game is a single self-contained file, [`play/index.html`](play/index.html): raw WebGL2 for the world, Canvas 2D for the instruments, Web Audio for the sound and the Gamepad API for controllers. There are no libraries, no build step and no image assets. Google Fonts is its only network request.
 
 ## Controls
 
-| Action | Mouse and keys | Touch |
-| --- | --- | --- |
-| Throttle (ramps in smoothly) | Hold left mouse · W · ↑ | Throttle pad |
-| Brake (wins if both are held) | Hold right mouse · S · ↓ | Brake pad |
-| Camera: overhead · chase · bonnet | Space | CAM |
-| Restart | R | R |
-| Pause and control guide | Esc | II |
-| Sound (off by default) | M | Sound button |
+| Action | Mouse and keys | Controller | Touch |
+| --- | --- | --- | --- |
+| Throttle (ramps in smoothly) | Hold left mouse · W · ↑ | RT / R2 (analog) · A | Throttle pad |
+| Brake (wins if both are held) | Hold right mouse · S · ↓ | LT / L2 (analog) · B | Brake pad |
+| Camera: overhead · chase · bonnet | Space | Y / △ | CAM |
+| Restart | R | View / Share | R |
+| Pause and control guide | Esc | Menu / Options | II |
+| Sound (off by default) | M | X / □ | Sound button |
+
+Any standard gamepad works once you press a button on it. Controllers with rumble buzz as you approach the grip limit and jolt when you deslot.
 
 Hold the throttle on the title screen to start. Your best clean lap, meaning one without a deslot, is saved in the browser when storage is available.
 

@@ -67,7 +67,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel h2{margin:0 0 12px;font-size:24px;color:var(--amber);text-shadow:3px 3px 0 var(--ink);letter-spacing:.1em}
 .keys{border-collapse:collapse;width:100%;margin-bottom:10px}
 .keys td{padding:3px 0;border-bottom:1px dashed var(--dusk);font-size:12px}
-.keys td:first-child{color:var(--lav);width:38%}
+.keys td:first-child{color:var(--lav);width:24%}
+.keys th{text-align:left;font:10px/1 'Silkscreen',monospace;letter-spacing:.12em;color:var(--amber);font-weight:400;padding:0 0 6px}
+.keys td.pc,.keys th.pc{padding-left:10px;color:var(--parch)}
+@media (max-width:560px){body:not(.pad) .keys .pc{display:none}}
 .tip{color:var(--parch);font-size:11px;margin:8px 0 12px}
 .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .btn{flex:1;background:var(--plum);border:2px solid var(--violet);color:var(--cream);padding:7px 10px;font-size:13px;letter-spacing:.08em}
@@ -148,14 +151,15 @@ body.touch #corner{top:8px}
   <div class="panel">
     <h2 class="pix">PAUSED</h2>
     <table class="keys">
-      <tr><td>Throttle</td><td>Hold left mouse · W · ↑</td></tr>
-      <tr><td>Brake</td><td>Hold right mouse · S · ↓</td></tr>
-      <tr><td>Camera</td><td>Space (overhead · chase · bonnet)</td></tr>
-      <tr><td>Restart</td><td>R</td></tr>
-      <tr><td>Pause</td><td>Esc</td></tr>
-      <tr><td>Sound</td><td>M</td></tr>
+      <tr><th></th><th>Mouse · keys</th><th class="pc">Controller</th></tr>
+      <tr><td>Throttle</td><td>Hold left mouse · W · ↑</td><td class="pc">RT / R2 · A</td></tr>
+      <tr><td>Brake</td><td>Hold right mouse · S · ↓</td><td class="pc">LT / L2 · B</td></tr>
+      <tr><td>Camera</td><td>Space</td><td class="pc">Y / △</td></tr>
+      <tr><td>Restart</td><td>R</td><td class="pc">View / Share</td></tr>
+      <tr><td>Pause</td><td>Esc</td><td class="pc">Menu / Options</td></tr>
+      <tr><td>Sound</td><td>M</td><td class="pc">X / □</td></tr>
     </table>
-    <div class="tip">The slot steers. Short taps feather the throttle; lift before the tail steps out or the guide pops free.</div>
+    <div class="tip">The slot steers. Short taps feather the throttle, and a controller trigger is fully analog; lift before the tail steps out or the guide pops free.</div>
     <div class="row"><button class="btn main pix" id="btnResume" type="button">RESUME</button><button class="btn pix" id="btnRestart" type="button">RESTART</button></div>
     <div class="row"><button class="btn pix" id="btnSound2" type="button">SOUND OFF</button><button class="btn pix" id="btnMotion2" type="button">REDUCED MOTION OFF</button></div>
     <div class="about">How it works and the source: <a id="aboutLink" href="https://nearbycoder.github.io/dusk-circuit/" target="_top">Dusk Circuit ↗</a></div>
@@ -2400,9 +2404,9 @@ function simStep(dt) {
   }
 }
 function playerControl(c) {
-  const thr = Input.throttle(), brk = Input.brake();
-  c.inBrk = brk ? 1 : 0;
-  c.inThr = brk ? 0 : thr ? 1 : 0;
+  const brk = Input.brkAmount(), thr = Input.thrAmount();
+  c.inBrk = brk > 0.03 ? brk : 0;
+  c.inThr = c.inBrk > 0 ? 0 : thr;
 }
 function raceBook(c) {
   if (c.finished) return;
@@ -2571,10 +2575,81 @@ const Store = {
 // ---------------------------------------------------------------- input
 const Input = {
   keysT: new Set(), keysB: new Set(), mouseL: false, mouseR: false, touchT: new Set(), touchB: new Set(),
-  throttle() { return this.keysT.size > 0 || this.mouseL || this.touchT.size > 0; },
-  brake() { return this.keysB.size > 0 || this.mouseR || this.touchB.size > 0; },
-  clear() { this.keysT.clear(); this.keysB.clear(); this.mouseL = false; this.mouseR = false; this.touchT.clear(); this.touchB.clear(); padVisuals(); },
+  throttle() { return this.keysT.size > 0 || this.mouseL || this.touchT.size > 0 || Pad.thr > 0.15; },
+  brake() { return this.keysB.size > 0 || this.mouseR || this.touchB.size > 0 || Pad.brk > 0.15; },
+  // 0..1: buttons, keys and pads are all-or-nothing, a controller trigger is analog
+  thrAmount() { return this.keysT.size > 0 || this.mouseL || this.touchT.size > 0 ? 1 : Pad.thr; },
+  brkAmount() { return this.keysB.size > 0 || this.mouseR || this.touchB.size > 0 ? 1 : Pad.brk; },
+  clear() { this.keysT.clear(); this.keysB.clear(); this.mouseL = false; this.mouseR = false; this.touchT.clear(); this.touchB.clear(); Pad.thr = 0; Pad.brk = 0; padVisuals(); },
 };
+
+// ---------------------------------------------------------------- game controllers (Gamepad API, standard mapping)
+// RT/R2 throttle and LT/L2 brake are analog; A and B are digital fallbacks.
+// Y camera, View restart, Menu pause, X sound. Rumble follows the grip.
+const Pad = {
+  thr: 0, brk: 0, index: -1, gp: null, prev: [], usable: false, focused: document.hasFocus(), rumbleAt: 0, known: false,
+  poll() {
+    const list = navigator.getGamepads ? navigator.getGamepads() : [];
+    let gp = null;
+    if (this.index >= 0 && list[this.index] && list[this.index].connected) gp = list[this.index];
+    else for (const p of list) if (p && p.connected) { gp = p; break; }
+    this.gp = gp;
+    if (!gp) { this.thr = 0; this.brk = 0; this.prev.length = 0; return; }
+    const val = i => { const b = gp.buttons[i]; return !b ? 0 : typeof b === 'object' ? (b.value || (b.pressed ? 1 : 0)) : +b; };
+    const dz = v => (v < 0.06 ? 0 : Math.min(1, (v - 0.06) / 0.9));
+    this.usable = ready && !game.hidden && this.focused && !(EMBED && document.body.classList.contains('idle'));
+    const thr = Math.max(dz(val(7)), val(0) > 0.5 ? 1 : 0), brk = Math.max(dz(val(6)), val(1) > 0.5 ? 1 : 0);
+    this.thr = this.usable ? thr : 0; this.brk = this.usable ? brk : 0;
+    const down = i => val(i) > 0.5, edge = i => down(i) && !this.prev[i];
+    if (this.usable) {
+      let used = thr > 0.15 || brk > 0.15;
+      if (edge(9)) { togglePause(); used = true; }
+      if (edge(8)) { restart(); used = true; }
+      if (edge(3) && !game.paused) { cycleCamera(); used = true; }
+      if (edge(2)) { toggleSound(); used = true; }
+      if (used) { this.index = gp.index; setHintMode('pad'); }
+    }
+    for (let i = 0; i < gp.buttons.length; i++) this.prev[i] = down(i);
+  },
+  rumble(weak, strong, ms) {
+    const a = this.gp && this.gp.vibrationActuator;
+    if (!a || !this.usable || game.paused) return;
+    try { const r = a.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: clamp(weak, 0, 1), strongMagnitude: clamp(strong, 0, 1) }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* no haptics here */ }
+  },
+  stop() { const a = this.gp && this.gp.vibrationActuator; if (a && a.reset) { try { const r = a.reset(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignore */ } } },
+  // continuous feedback: a buzz that builds toward the grip limit, heavier while the tail is out
+  feel(now) {
+    const c = cars[0];
+    if (!this.gp || c.ai || c.state !== SLOT || game.paused || !(game.mode === 'race' || game.mode === 'finished')) return;
+    const D = Math.min(c.D, 1.2), k = sat((D - 0.65) / 0.35), weak = k * k * 0.5 + c.sigma * 0.5, strong = sat((D - 0.92) / 0.08) * 0.2 + c.sigma * 0.7;
+    if ((weak > 0.02 || strong > 0.02) && now - this.rumbleAt > 90) { this.rumbleAt = now; this.rumble(weak, strong, 120); }
+  },
+};
+let hintMode = 'kbd', kbdHints = null;
+function setHintMode(m) {
+  if (m === hintMode || document.body.classList.contains('touch')) return;
+  hintMode = m;
+  const hints = document.getElementById('hints'), keys = document.getElementById('promptKeys');
+  if (!kbdHints) kbdHints = hints.innerHTML;
+  if (m === 'pad') { hints.innerHTML = '<b>RT</b> throttle · <b>LT</b> brake · <b>Y</b> camera · <b>VIEW</b> restart · <b>MENU</b> pause · <b>X</b> sound'; keys.textContent = 'hold RT (R2) or A'; }
+  else { hints.innerHTML = kbdHints; keys.textContent = 'left mouse · W · ↑'; }
+}
+window.addEventListener('gamepadconnected', e => {
+  Pad.known = true; document.body.classList.add('pad');
+  if (ready) popups.push({ text: 'CONTROLLER CONNECTED', sub: 'RT THROTTLE · LT BRAKE', col: C.aqua, t: 0, life: 2.4 });
+  if (Pad.index < 0) Pad.index = e.gamepad.index;
+});
+window.addEventListener('gamepaddisconnected', e => {
+  if (e.gamepad.index !== Pad.index) return;
+  Pad.index = -1; Pad.thr = 0; Pad.brk = 0;
+  if (!(navigator.getGamepads ? [...navigator.getGamepads()].some(p => p && p.connected) : false)) document.body.classList.remove('pad');
+  if (!ready) return;
+  popups.push({ text: 'CONTROLLER DISCONNECTED', sub: '', col: C.vermL, t: 0, life: 2.4 });
+  if ((game.mode === 'race' || game.mode === 'countdown') && !game.paused) setPaused(true);
+  setHintMode('kbd');
+});
+window.addEventListener('focus', () => { Pad.focused = true; });
+window.addEventListener('blur', () => { Pad.focused = false; Pad.stop(); });
 const settings = { sound: false, reduced: false };
 
 // ---------------------------------------------------------------- audio (synthesised, off by default)
@@ -2626,8 +2701,10 @@ const Sound = {
   sync() { // run only while sound is on, the game is visible and not paused
     if (!this.ctx) return;
     const want = this.on && !game.paused && !game.hidden && !game.bgPause;
-    if (want && this.ctx.state !== 'running') this.ctx.resume();
-    else if (!want && this.ctx.state === 'running') this.ctx.suspend();
+    if (want && this.ctx.state !== 'running') {
+      const r = this.ctx.resume(); if (r && r.catch) r.catch(() => {});
+      setTimeout(() => { if (this.on && this.ctx.state !== 'running' && !this.nagged) { this.nagged = true; popups.push({ text: 'CLICK OR PRESS A KEY', sub: 'TO START THE SOUND', col: C.amber, t: 0, life: 3 }); } }, 250);
+    } else if (!want && this.ctx.state === 'running') this.ctx.suspend();
   },
   update(dt, camPos, camRight) {
     if (!this.ctx || !this.on || this.ctx.state !== 'running') return;
@@ -2689,14 +2766,15 @@ function handleEvents() {
         burstDeslot(e.pos);
         for (let i = 0; i < 6; i++) setTimeout(() => Sound.click(0.35 - i * 0.04, 900, 0.01), i * (35 + Math.random() * 40));
         Sound.thud(0.5);
+        if (e.car === 0) Pad.rumble(0.7, 1, 260);
         if (!settings.reduced) game.shake = Math.max(game.shake, e.car === focusCar() ? 1 : 0.35);
         if (e.car === 1 && game.mode === 'race') popups.push({ text: 'RIVAL DESLOTTED', sub: '', col: C.aqua, t: 0, life: 1.8 });
         break;
-      case 'reslot': Sound.click(0.3, 1200, 0.012); setTimeout(() => Sound.click(0.22, 1600, 0.008), 45); break;
-      case 'bump': Sound.thud(Math.min(0.4, e.v / 300)); break;
-      case 'light': if (e.n > 0) Sound.beep(620, 0.2, 0.16); break;
-      case 'go': Sound.beep(1240, 0.55, 0.2); break;
-      case 'lap': Sound.beep(880, 0.08, 0.1, 'square'); Sound.beep(1320, 0.12, 0.1, 'square', 0.09); break;
+      case 'reslot': Sound.click(0.3, 1200, 0.012); setTimeout(() => Sound.click(0.22, 1600, 0.008), 45); if (e.car === 0) Pad.rumble(0.55, 0, 70); break;
+      case 'bump': Sound.thud(Math.min(0.4, e.v / 300)); if (e.car === 0) Pad.rumble(0.2, Math.min(0.6, e.v / 250), 90); break;
+      case 'light': if (e.n > 0) { Sound.beep(620, 0.2, 0.16); Pad.rumble(0.3, 0, 60); } break;
+      case 'go': Sound.beep(1240, 0.55, 0.2); Pad.rumble(0.5, 0.35, 140); break;
+      case 'lap': Sound.beep(880, 0.08, 0.1, 'square'); Sound.beep(1320, 0.12, 0.1, 'square', 0.09); Pad.rumble(0.3, 0, 60); break;
       case 'best': [880, 1108, 1320, 1760].forEach((f, i) => Sound.beep(f, 0.12, 0.12, 'square', i * 0.08)); break;
       case 'finish': (e.win ? [784, 988, 1175, 1568, 1175, 1568] : [784, 659, 523]).forEach((f, i) => Sound.beep(f, 0.16, 0.14, 'square', i * 0.13)); break;
     }
@@ -3302,7 +3380,7 @@ function drawDashboard(g, W, H, c, mapW) {
 function drawController(g, W, H, c, dt, racing) {
   if (W < 200) return;
   const thrRaw = Input.throttle(), brkRaw = Input.brake();
-  const thr = racing && !cars[0].ai ? c.thr : (thrRaw && !brkRaw ? 1 : 0);
+  const thr = racing && !cars[0].ai ? c.thr : (brkRaw ? 0 : Input.thrAmount());
   const brkShown = racing && !cars[0].ai ? c.brk : (brkRaw ? 1 : 0);
   ctl.trig += (thr - ctl.trig) * Math.min(1, dt * 30);
   // cable sways with the car's acceleration
@@ -3387,6 +3465,7 @@ function setPaused(p) {
   if (game.mode === 'attract' && p) { /* the demo can pause too */ }
   game.paused = p; ui.pause.classList.toggle('hide', !p);
   Input.clear(); Sound.sync(); updateHints();
+  if (p) Pad.stop();
 }
 function togglePause() { setPaused(!game.paused); }
 function restart() { if (!ready) return; if (game.paused) setPaused(false); beginRace(); }
@@ -3460,9 +3539,12 @@ stage.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') syncMo
 stage.addEventListener('pointercancel', e => { if (e.pointerType === 'mouse') { Input.mouseL = false; Input.mouseR = false; } });
 window.addEventListener('mouseup', e => { if (e.button === 0) Input.mouseL = false; if (e.button === 2) Input.mouseR = false; });
 window.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('keydown', () => { if (Sound.on && Sound.ctx && Sound.ctx.state !== 'running') { Sound.nagged = false; Sound.sync(); } }, true);
+window.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') setHintMode('kbd'); if (Sound.on && Sound.ctx && Sound.ctx.state !== 'running') { Sound.nagged = false; Sound.sync(); } }, true);
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.code;
+  if (k !== 'Escape' && k !== 'KeyM') setHintMode('kbd');
   if (k === 'KeyW' || k === 'ArrowUp') { Input.keysT.add(k); e.preventDefault(); }
   else if (k === 'KeyS' || k === 'ArrowDown') { Input.keysB.add(k); e.preventDefault(); }
   else if (k === 'Space') { e.preventDefault(); if (!e.repeat && ready && !game.paused) cycleCamera(); }
@@ -3505,6 +3587,7 @@ function frame(now) {
   if (!(dt > 0)) dt = 0; if (dt > 0.25) dt = 0.25;
   if (!ready || game.bgPause) return; // parked off-screen on the landing page: no sim, no draw
   try {
+    Pad.poll();
     perfMonitor(dt);
     const running = !game.paused && !game.hidden;
     if (running) {
@@ -3519,6 +3602,7 @@ function frame(now) {
     }
     const co = render(running ? clamp(acc / DT, 0, 1) : 1, running ? dt : 0);
     drawHUD(running ? dt : 0);
+    Pad.feel(now);
     const fwd = vnorm(vsub(co.target, co.pos));
     Sound.update(dt, co.pos, vnorm(vcross(fwd, [0, 1, 0])));
   } catch (err) {
